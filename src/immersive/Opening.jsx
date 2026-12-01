@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } f
 import HudIcon from "./hudIcons.jsx";
 import { fitToVisibleViewport } from "./visibleViewport.js";
 import { filmFallback } from "../harmony/flow.js";
+import FilmDebug, { FILM_DEBUG } from "./FilmDebug.jsx";
 import "./opening.css";
 
 /* Immersive opening: arrival film, walk to the piano, heads up menu over the
@@ -155,6 +156,7 @@ export default function Opening({
   const [seatedOn, setSeatedOn] = useState(!!firstItem);
   const [seatedInstant, setSeatedInstant] = useState(!!firstItem);
   const [needEnter, setNeedEnter] = useState(false);
+  const [why, setWhy] = useState("");                // why the films were skipped (shown only by ?filmdebug)
   const [compact, setCompact] = useState(false);
   const [seat, setSeat] = useState(null);
   const [stageItem, setStageItem] = useState(firstItem);
@@ -437,8 +439,9 @@ export default function Opening({
   }, []);
 
   // Stop waiting for the films: the menu shows over the still picture.
-  const toStill = useCallback(() => {
+  const toStill = useCallback((reason) => {
     if (!alive.current || viewRef.current !== "film") return;
+    setWhy(reason || "");
     [aRef.current, bRef.current].forEach((v) => { if (v) { try { v.pause(); } catch (e) { /* not started */ } } });
     setNeedEnter(false);
     setStill(true);
@@ -460,7 +463,8 @@ export default function Opening({
       const now = performance.now();
       if (pos !== last) { last = pos; lastMove = now; }
       const online = typeof navigator === "undefined" || navigator.onLine !== false;
-      if (filmFallback({ error: false, online, stalledMs: now - lastMove })) toStill();
+      const stalled = now - lastMove;
+      if (filmFallback({ error: false, online, stalledMs: stalled })) toStill(online ? "no movement for " + Math.round(stalled / 1000) + " s" : "offline");
     };
     check();
     const id = setInterval(check, 250);
@@ -475,7 +479,10 @@ export default function Opening({
     setTimeout(() => { if (alive.current) setMenuEnter(false); }, 620);
   };
 
-  const onMediaError = () => { if (filmFallback({ error: true, online: true, stalledMs: 0 })) toStill(); };
+  const onMediaError = (e) => {
+    const code = e && e.target && e.target.error ? e.target.error.code : "";
+    if (filmFallback({ error: true, online: true, stalledMs: 0 })) toStill("media error " + code);
+  };
 
   const enter = () => {
     setNeedEnter(false);
@@ -789,6 +796,7 @@ export default function Opening({
           <button type="button" className="imo-btn imo-enter" onClick={enter} autoFocus>Enter</button>
         </div>
       )}
+      {FILM_DEBUG && <FilmDebug aRef={aRef} bRef={bRef} view={view} still={still} why={why} needEnter={needEnter} skipFilm={skipFilm} />}
     </div>
   );
 }
