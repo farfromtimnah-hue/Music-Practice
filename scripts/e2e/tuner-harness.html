@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tuner test harness</title></head>
+<body>
+<!-- Test only. Served by the dev server, never built. It shows the Tuner by
+     itself, with no sheet around it, so scripts/e2e/tuner-mic.mjs can count
+     the microphone tracks the Tuner alone starts and stops. -->
+<div id="root"></div>
+<script type="module">
+  import React, { useState } from "react";
+  import { createRoot } from "react-dom/client";
+  import Tuner from "/src/tuner/Tuner.jsx";
+  const h = React.createElement;
+  const TEACHER = new URLSearchParams(location.search).get("teacher") === "1";
+  function Harness() {
+    const [open, setOpen] = useState(true);
+    return open
+      ? h(Tuner, { instrument: "guitar", isTeacher: TEACHER, onBack: () => setOpen(false) })
+      : h("p", { id: "closed" }, "closed");
+  }
+  createRoot(document.getElementById("root")).render(h(Harness));
+</script>
+</body>
+</html>

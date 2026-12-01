@@ -1,0 +1,14 @@
+{
+  "name": "Harmony and Theory",
+  "short_name": "Harmony",
+  "start_url": "../immersive.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#0b0a0d",
+  "theme_color": "#0b0a0d",
+  "icons": [
+    { "src": "harmony-icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "harmony-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "harmony-icon.png", "sizes": "1024x1024", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,172 @@
+/* One look for the three teacher studios (Cut Capo, Open Voicings, Rich
+   Voicings Piano). Each Sheet wraps its module in <div class="stu">, so every
+   rule here starts with ".stu" and wins over the style the module brings.
+   Class names: cc- (cut capo), ov- (open voicings), rv- (rich voicings). */
+
+.stu {
+  --stu-blue: #acd6ef;
+  --stu-deep: #5c9fd6;
+  --stu-coral: #f4ad9b;
+  --stu-ink: #f4ede2;
+  --stu-soft: rgba(244, 237, 226, 0.8);
+  --stu-line: rgba(244, 237, 226, 0.24);
+  --stu-pill: rgba(11, 10, 13, 0.8);
+  --stu-card: rgba(244, 237, 226, 0.06);
+  --stu-round: ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif;
+  width: 100%; max-width: 1320px; margin: 0 auto;
+}
+/* the reset the live app gives these modules */
+.stu * { margin: 0; padding: 0; }
+.stu .shell { display: block; max-width: none; min-height: 0; margin: 0; }
+.stu button, .stu input, .stu select { font-family: "Lexend", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.stu button:focus, .stu input:focus, .stu select:focus { outline: none; }
+.stu button:focus-visible, .stu input:focus-visible, .stu select:focus-visible { outline: 3px solid var(--stu-blue); outline-offset: 2px; }
+
+/* ---------- frame ---------- */
+.stu :is(.cc-screen, .ov-screen, .rv-screen) { min-height: 0; padding: 0 0 12px; gap: 14px; }
+/* the sheet already shows the title and "Back to menu" */
+.stu :is(.cc-header, .ov-header, .rv-header) > :is(.cc-back, .ov-back, .rv-back),
+.stu :is(.cc-title, .ov-title, .rv-title) { display: none; }
+.stu :is(.cc-header, .ov-header, .rv-header) { justify-content: flex-start; }
+.stu :is(.cc-capo-note, .ov-tune-note, .rv-tune-note) {
+  font-size: 14px; letter-spacing: 0.12em; text-align: left; color: var(--stu-blue);
+}
+.stu :is(.ov-intro, .rv-intro) {
+  font-size: 16px; line-height: 1.45; color: var(--stu-soft);
+  background: var(--stu-card); border: 1px solid var(--stu-line); border-radius: 18px; padding: 12px 16px;
+}
+.stu :is(.cc-sub, .ov-sub) { font-size: 16px; line-height: 1.4; color: var(--stu-soft); }
+
+/* ---------- tabs ---------- */
+.stu :is(.cc-modebar, .ov-modebar, .rv-modebar) { gap: 8px; padding: 0; background: none; border: 0; border-radius: 0; }
+.stu :is(.cc-modebtn, .ov-modebtn, .rv-modebtn) {
+  min-height: 50px; padding: 6px 10px; border-radius: 25px;
+  background: var(--stu-pill); border: 1.5px solid var(--stu-line); color: var(--stu-ink);
+  font: 400 17px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.01em; transition: none;
+}
+.stu :is(.cc-modebtn, .ov-modebtn, .rv-modebtn).on {
+  background: rgba(172, 214, 239, 0.16); border: 2px solid var(--stu-blue); color: #fffaf0; font-weight: 600;
+}
+
+/* ---------- fields ---------- */
+.stu :is(.cc-mode, .ov-mode) { gap: 14px; min-width: 0; }
+.stu :is(.cc-search, .ov-search) {
+  min-height: 50px; padding: 8px 20px; border-radius: 25px;
+  background: var(--stu-pill); border: 1.5px solid var(--stu-line); color: var(--stu-ink);
+  font: 400 17px/1.2 "Lexend", system-ui, sans-serif;
+}
+.stu :is(.cc-search, .ov-search)::placeholder { color: rgba(244, 237, 226, 0.6); }
+.stu :is(.cc-search, .ov-search):focus,
+.stu :is(.cc-field, .ov-field, .rv-field) select:focus { border-color: var(--stu-blue); }
+.stu :is(.cc-controls, .ov-controls) { gap: 10px; }
+.stu :is(.cc-field, .ov-field, .rv-field) { gap: 6px; min-width: 0; }
+.stu :is(.cc-field, .ov-field, .rv-field) span { font-size: 13px; letter-spacing: 0.1em; color: var(--stu-soft); white-space: nowrap; }
+.stu :is(.cc-field, .ov-field, .rv-field) select {
+  appearance: none; -webkit-appearance: none; width: 100%;
+  min-height: 50px; padding: 6px 38px 6px 18px; border-radius: 25px;
+  background: var(--stu-pill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23f4ede2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center / 16px 16px;
+  border: 1.5px solid var(--stu-line); color: var(--stu-ink);
+  font: 400 17px/1.2 "Lexend", system-ui, sans-serif; cursor: pointer;
+}
+
+/* ---------- small buttons ---------- */
+.stu :is(.cc-vsel, .ov-vsel) { gap: 8px; }
+.stu :is(.cc-vbtn, .ov-vbtn) {
+  min-height: 48px; padding: 6px 8px; border-radius: 24px;
+  background: var(--stu-pill); border: 1.5px solid var(--stu-line); color: var(--stu-ink);
+  font: 400 16px/1.2 "Lexend", system-ui, sans-serif;
+}
+.stu :is(.cc-vbtn, .ov-vbtn).on { background: rgba(172, 214, 239, 0.16); border: 2px solid var(--stu-blue); color: #fffaf0; font-weight: 600; }
+.stu :is(.cc-mini-btn, .ov-mini-btn, .rv-mini-btn),
+.stu :is(.cc-mode, .ov-mode) > :is(.cc-back, .ov-back) {
+  flex: none; min-height: 48px; padding: 6px 20px; border-radius: 24px;
+  background: var(--stu-pill); border: 1.5px solid rgba(244, 237, 226, 0.45); color: var(--stu-ink);
+  font: 400 16px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.01em;
+}
+.stu :is(.cc-mode, .ov-mode) > :is(.cc-back, .ov-back) { align-self: flex-start; }
+.stu :is(.cc-row-between, .ov-row-between, .rv-row-between) { gap: 14px; }
+
+/* ---------- the chord card ---------- */
+.stu :is(.cc-voicing, .ov-voicing) {
+  background: var(--stu-card); border: 1px solid var(--stu-line); border-radius: 22px; padding: 16px; gap: 10px; min-width: 0;
+}
+.stu :is(.cc-chordname, .ov-chordname) {
+  font: 700 40px/1.1 var(--stu-round); font-synthesis: none; letter-spacing: 0.01em; color: var(--stu-blue);
+}
+.stu :is(.cc-notes-lbl, .ov-notes-lbl) { font-size: 13px; letter-spacing: 0.1em; color: var(--stu-soft); }
+.stu :is(.cc-notes-val, .ov-notes-val) { font: 600 21px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.04em; color: #fffaf0; }
+.stu .cc-bass, .stu .ov-ringcount { font-size: 16px; color: var(--stu-soft); }
+.stu .ov-ringcount { color: var(--stu-blue); }
+.stu :is(.cc-empty, .ov-empty) {
+  font-size: 17px; line-height: 1.45; color: var(--stu-soft); padding: 26px 18px;
+  background: var(--stu-card); border: 1.5px dashed var(--stu-line); border-radius: 22px;
+}
+.stu .ov-empty-chord { font: 700 34px/1.1 var(--stu-round); font-synthesis: none; letter-spacing: 0.01em; color: #fffaf0; }
+
+/* ---------- the guitar neck ---------- */
+.stu :is(.cc-voicing, .ov-voicing, .cc-mode) > svg { max-width: none !important; display: block; }
+.stu :is(.cc-cell, .ov-cell) > svg { max-width: none !important; display: block; }
+.stu svg text { font-family: "Lexend", system-ui, sans-serif; }
+.stu svg [fill="#f0c040"] { fill: #acd6ef; }
+.stu svg [stroke="#f0c040"] { stroke: #acd6ef; }
+.stu svg [fill="#81c784"] { fill: #acd6ef; }
+.stu svg [stroke="#81c784"] { stroke: #acd6ef; }
+.stu svg [fill="#ef5350"] { fill: #f4ad9b; }
+.stu svg [fill="#8888aa"] { fill: rgba(244, 237, 226, 0.8); }
+.stu svg [fill="#5a5a72"] { fill: rgba(244, 237, 226, 0.6); }
+.stu svg [stroke="#5a5a72"] { stroke: rgba(244, 237, 226, 0.6); }
+.stu svg [fill="#1a1208"] { fill: #0b0a0d; }
+.stu svg [stroke="#1a1208"] { stroke: #0b0a0d; }
+
+/* ---------- Discover ---------- */
+.stu :is(.cc-grid, .ov-grid) { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.stu :is(.cc-cell, .ov-cell) {
+  min-height: 64px; min-width: 0; padding: 10px 8px 8px; gap: 6px; border-radius: 18px;
+  background: var(--stu-pill); border: 1.5px solid var(--stu-line); color: var(--stu-ink); transition: none;
+}
+.stu :is(.cc-cell, .ov-cell):active { border-color: var(--stu-blue); }
+.stu :is(.cc-cell-name, .ov-cell-name) { font: 600 18px/1.2 "Lexend", system-ui, sans-serif; color: #fffaf0; }
+.stu .cc-cell-none, .stu .ov-cell-tag { font-size: 15px; font-style: normal; letter-spacing: 0.01em; color: var(--stu-soft); padding: 14px 0; }
+.stu .ov-cell.muted { opacity: 0.6; }
+/* the small necks: bolder marks so a shape can be read at a glance */
+.stu :is(.cc-cell, .ov-cell) svg circle[fill="#f0c040"] { r: 9px; }
+.stu :is(.cc-cell, .ov-cell) svg circle[fill="none"] { r: 7px; stroke-width: 3px; }
+.stu :is(.cc-cell, .ov-cell) svg text { font-size: 17px; }
+
+@media (hover: hover) {
+  .stu :is(.cc-modebtn, .ov-modebtn, .rv-modebtn, .cc-vbtn, .ov-vbtn, .cc-mini-btn, .ov-mini-btn, .rv-mini-btn, .cc-cell, .rv-chip, .rv-navbtn, .cc-saved-open):hover,
+  .stu .ov-cell:not(:disabled):hover { border-color: rgba(172, 214, 239, 0.75); }
+}
+
+/* ---------- room on wide screens: the chord picker beside a large neck ---------- */
+@media (min-width: 1100px) {
+  .stu :is(.cc-mode, .ov-mode):has(> :is(.cc-controls, .ov-controls)) {
+    display: grid; grid-template-columns: 380px minmax(0, 1fr); grid-template-rows: repeat(5, auto) 1fr; gap: 14px 22px; align-items: start;
+  }
+  .stu :is(.cc-mode, .ov-mode):has(> :is(.cc-controls, .ov-controls)) > * { grid-column: 1; }
+  .stu :is(.cc-mode, .ov-mode):has(> :is(.cc-controls, .ov-controls)) > :is(.cc-voicing, .ov-voicing, .cc-empty, .ov-empty) {
+    grid-column: 2; grid-row: 1 / -1;
+  }
+  .stu :is(.cc-mode, .ov-mode):has(> :is(.cc-controls, .ov-controls)) > :is(.cc-vsel, .ov-vsel) { flex-direction: column; }
+  /* a chord opened from Discover */
+  .stu :is(.cc-mode, .ov-mode):has(> :is(.cc-back, .ov-back)) { max-width: 1000px; width: 100%; margin: 0 auto; }
+}
+
+/* ---------- a narrow upright phone: the whole neck stays in view, with larger lettering ---------- */
+@media (max-width: 600px) {
+  .stu :is(.cc-voicing, .ov-voicing) { padding: 12px 8px; }
+  .stu :is(.cc-voicing, .ov-voicing) > :not(svg) { margin-left: 6px; margin-right: 6px; }
+  .stu :is(.cc-voicing, .ov-voicing) svg text[font-size="9"] { font-size: 12.5px; }
+  .stu :is(.cc-voicing, .ov-voicing) svg text[font-size="10"] { font-size: 12px; }
+  .stu :is(.cc-voicing, .ov-voicing) svg text[font-size="8"] { font-size: 9.5px; }
+  .stu :is(.cc-grid, .ov-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stu :is(.cc-row-between, .ov-row-between) { flex-wrap: wrap; }
+  .stu :is(.cc-chordname, .ov-chordname) { font-size: 34px; }
+  .stu :is(.cc-field, .ov-field) select { padding-left: 14px; padding-right: 30px; background-position: right 10px center; }
+  .stu :is(.cc-field, .ov-field) span { font-size: 13px; letter-spacing: 0.03em; }
+  .stu :is(.cc-modebtn, .ov-modebtn) { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stu *, .stu *::before, .stu *::after { transition: none !important; animation: none !important; }
+}

@@ -517,11 +517,11 @@ export default function CutCapoStudio({ onBack }) {
 const CC_STYLE = `
 .cc-screen{display:flex;flex-direction:column;padding:14px 14px 40px;gap:14px;min-height:100vh;}
 .cc-header{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-.cc-title{font-family:'Oswald',sans-serif;font-size:19px;font-weight:700;color:var(--teacher);letter-spacing:1px;}
+.cc-title{font-family:var(--display,'Oswald',sans-serif);font-size:19px;font-weight:700;color:var(--teacher);letter-spacing:1px;}
 .cc-capo-note{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:right;}
 .cc-back{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;font-family:'Source Sans 3',sans-serif;padding:0;}
 .cc-modebar{display:flex;gap:6px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:4px;}
-.cc-modebtn{flex:1;padding:9px 4px;border:none;border-radius:9px;background:transparent;color:var(--muted);font-family:'Oswald',sans-serif;font-size:12px;font-weight:600;letter-spacing:.5px;cursor:pointer;transition:all .15s;}
+.cc-modebtn{flex:1;padding:9px 4px;border:none;border-radius:9px;background:transparent;color:var(--muted);font-family:var(--display,'Oswald',sans-serif);font-size:12px;font-weight:600;letter-spacing:.5px;cursor:pointer;transition:all .15s;}
 .cc-modebtn.on{background:rgba(192,132,252,.16);color:var(--teacher);}
 .cc-mode{display:flex;flex-direction:column;gap:12px;}
 .cc-sub{font-size:12px;color:var(--muted);line-height:1.4;}
@@ -533,34 +533,34 @@ const CC_STYLE = `
 .cc-field select{padding:9px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-family:'Source Sans 3',sans-serif;}
 .cc-field select:focus{outline:none;border-color:var(--teacher);}
 .cc-vsel{display:flex;gap:6px;}
-.cc-vbtn{flex:1;padding:8px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);font-family:'Oswald',sans-serif;font-size:12px;font-weight:600;cursor:pointer;}
+.cc-vbtn{flex:1;padding:8px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);font-family:var(--display,'Oswald',sans-serif);font-size:12px;font-weight:600;cursor:pointer;}
 .cc-vbtn.on{border-color:var(--teacher);color:var(--teacher);background:rgba(192,132,252,.1);}
 .cc-voicing{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;}
-.cc-chordname{font-family:'Oswald',sans-serif;font-size:26px;font-weight:700;color:var(--gold);letter-spacing:1px;text-align:center;}
+.cc-chordname{font-family:var(--display,'Oswald',sans-serif);font-size:26px;font-weight:700;color:var(--gold);letter-spacing:1px;text-align:center;}
 .cc-notes{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;}
 .cc-notes-lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
-.cc-notes-val{font-family:'Oswald',sans-serif;font-size:16px;color:var(--text);letter-spacing:1px;}
+.cc-notes-val{font-family:var(--display,'Oswald',sans-serif);font-size:16px;color:var(--text);letter-spacing:1px;}
 .cc-bass{font-size:12px;color:var(--muted);}
 .cc-bass b{color:var(--text);}
 .cc-honest{font-size:12px;color:#e0b050;background:rgba(240,192,64,.08);border:1px solid rgba(240,192,64,.3);border-radius:9px;padding:8px 10px;line-height:1.4;}
 .cc-empty{font-size:13px;color:var(--muted);text-align:center;padding:24px 12px;background:var(--surface);border:1.5px dashed var(--border);border-radius:12px;}
 .cc-row-between{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.cc-mini-btn{padding:8px 12px;border-radius:9px;border:1.5px solid var(--teacher);background:rgba(192,132,252,.08);color:var(--teacher);font-family:'Oswald',sans-serif;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.cc-mini-btn{padding:8px 12px;border-radius:9px;border:1.5px solid var(--teacher);background:rgba(192,132,252,.08);color:var(--teacher);font-family:var(--display,'Oswald',sans-serif);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
 .cc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
 .cc-cell{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:8px 6px 6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:border-color .15s;}
 .cc-cell:active{border-color:var(--teacher);}
-.cc-cell-name{font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;color:var(--text);text-align:center;}
+.cc-cell-name{font-family:var(--display,'Oswald',sans-serif);font-size:14px;font-weight:600;color:var(--text);text-align:center;}
 .cc-cell-none{font-size:12px;color:var(--muted);text-align:center;padding:14px 0;}
 .cc-readout{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;}
-.cc-readout-notes{font-family:'Oswald',sans-serif;font-size:20px;letter-spacing:2px;color:var(--gold);}
+.cc-readout-notes{font-family:var(--display,'Oswald',sans-serif);font-size:20px;letter-spacing:2px;color:var(--gold);}
 .cc-namepanel{background:rgba(192,132,252,.08);border:1.5px solid var(--teacher);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:5px;}
-.cc-name-main{font-family:'Oswald',sans-serif;font-size:24px;font-weight:700;color:var(--teacher);}
+.cc-name-main{font-family:var(--display,'Oswald',sans-serif);font-size:24px;font-weight:700;color:var(--teacher);}
 .cc-name-note{font-size:12px;font-weight:400;color:var(--muted);letter-spacing:0;}
 .cc-name-alt{font-size:13px;color:var(--text);}
 .cc-name-hint{font-size:13px;color:var(--muted);line-height:1.4;}
 .cc-builder-actions{display:flex;flex-direction:column;gap:8px;}
 .cc-btn-row{display:flex;gap:8px;}
-.cc-act{flex:1;padding:12px;border-radius:11px;border:none;background:var(--teacher);color:#1a1023;font-family:'Oswald',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer;}
+.cc-act{flex:1;padding:12px;border-radius:11px;border:none;background:var(--teacher);color:#1a1023;font-family:var(--display,'Oswald',sans-serif);font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer;}
 .cc-act:disabled{opacity:.4;cursor:default;}
 .cc-act.ghost{background:var(--surface);color:var(--muted);border:1.5px solid var(--border);}
 .cc-note-small{font-size:11px;color:var(--muted);text-align:center;font-style:italic;}

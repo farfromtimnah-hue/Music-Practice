@@ -1,0 +1,287 @@
+@font-face { font-family: "Lexend"; font-weight: 400; font-display: swap; src: url("../theme/fonts/Lexend-400.woff2") format("woff2"); }
+@font-face { font-family: "Lexend"; font-weight: 600; font-display: swap; src: url("../theme/fonts/Lexend-600.woff2") format("woff2"); }
+
+.imo-root {
+  --imo-ink: #f4ede2;      /* warm white */
+  --imo-glass: #acd6ef;    /* the one accent */
+  --imo-night: #0b0a0d;    /* very dark off black */
+  --imo-shade: rgba(13, 11, 15, 0.62);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--imo-night);
+  color: var(--imo-ink);
+  font-family: "Lexend", system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.imo-root *, .imo-root *::before, .imo-root *::after { box-sizing: border-box; }
+
+/* The film rectangle. Opening.jsx sets left, top, width and height. */
+.imo-frame { position: absolute; overflow: hidden; background: var(--imo-night); }
+.imo-video, .imo-still {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: fill;       /* both films share one rectangle so the join does not jump */
+  display: block; pointer-events: none;
+}
+/* The second film starts wearing the measured correction that lines its frame 2
+   up with the last frame of the first film, then eases it away while it plays. */
+.imo-carry { position: absolute; inset: 0; opacity: 0; transform-origin: 25.7% 46.3%; }
+.imo-carry.is-on {
+  opacity: 1;
+  transition: opacity 80ms linear;
+  /* carry the first film's faster push in, let it die away over about one
+     second, then give the borrowed 2.5 percent back too slowly to see */
+  animation: imo-carry-out 1100ms linear both, imo-carry-back 4500ms ease-in-out 1100ms forwards;
+}
+.imo-video-b { transform-origin: 0 0; transform: translate(0.0324%, 0.2434%) scale(0.99988, 0.99435); }
+.imo-carry.is-on .imo-video-b { transform: none; transition: transform 1100ms cubic-bezier(0.4, 0, 0.2, 1); }
+/* scale = 1 + 0.025 * (1 - e^(-t / 0.25s)): starts at 10 percent a second, the measured speed gap */
+@keyframes imo-carry-out {
+  0% { transform: scale(1); }
+  4.5% { transform: scale(1.00453); }
+  9.1% { transform: scale(1.00824); }
+  13.6% { transform: scale(1.01128); }
+  18.2% { transform: scale(1.01377); }
+  27.3% { transform: scale(1.01747); }
+  36.4% { transform: scale(1.01995); }
+  45.5% { transform: scale(1.02162); }
+  63.6% { transform: scale(1.02348); }
+  81.8% { transform: scale(1.02432); }
+  100% { transform: scale(1.0247); }
+}
+@keyframes imo-carry-back { from { transform: scale(1.0247); } to { transform: scale(1); } }
+
+/* Seated picture: always whole, never cropped. */
+.imo-seated {
+  position: absolute; inset: 0; background: var(--imo-night);
+  opacity: 0; visibility: hidden;
+  transition: opacity 320ms ease, visibility 0s linear 320ms;
+}
+.imo-seated.is-on { opacity: 1; visibility: visible; transition: opacity 320ms ease, visibility 0s; }
+.imo-seated.is-instant { transition: none; }
+.imo-seated img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+
+.imo-rush { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
+
+/* ---------- heads up menu ---------- */
+.imo-hud {
+  position: absolute; left: 50%; top: 0;
+  /* clear of the notch and the home bar when the phone is on its side */
+  width: min(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px), 900px);
+  transform: translateX(-50%);
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start;
+  gap: 10px 12px;
+  opacity: 0; visibility: hidden;
+  transition: opacity 320ms ease, visibility 0s linear 320ms;
+}
+.imo-hud.is-on { opacity: 1; visibility: visible; transition: opacity 320ms ease, visibility 0s; }
+.imo-hud.is-enter { transition: none; }
+.imo-hud.is-leaving { opacity: 1; visibility: visible; transition: none; pointer-events: none; }
+
+.imo-break { display: none; flex-basis: 100%; height: 0; }
+.imo-slot { --y: 0px; display: inline-flex; transform: translateY(var(--y)); }
+
+.imo-hud.is-enter .imo-slot {
+  animation: imo-in 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+@keyframes imo-in {
+  from { opacity: 0; transform: translateY(calc(var(--y) + 12px)); }
+  to { opacity: 1; transform: translateY(var(--y)); }
+}
+
+.imo-hud.is-leaving .imo-slot { opacity: 0; transition: opacity 150ms linear; }
+.imo-hud.is-leaving .imo-slot.is-picked { opacity: 1; transition: none; }
+.imo-hud.is-leaving .imo-slot.is-picked.is-fly {
+  opacity: 0; transform: translateY(var(--y)) scale(2.6);
+  transition: transform 300ms cubic-bezier(0.5, 0, 1, 0.7), opacity 240ms ease-in;
+}
+
+.imo-btn {
+  appearance: none; -webkit-appearance: none; margin: 0;
+  display: inline-flex; align-items: center; gap: 11px;
+  min-height: 56px; padding: 0 22px 0 16px;
+  border-radius: 28px;
+  border: 1px solid rgba(244, 237, 226, 0.46);
+  background: var(--imo-shade);
+  box-shadow: inset 0 1px 0 rgba(244, 237, 226, 0.12), 0 8px 26px rgba(8, 7, 10, 0.3);
+  color: var(--imo-ink);
+  font: 400 16px/1.2 "Lexend", system-ui, sans-serif;
+  letter-spacing: 0.02em; white-space: nowrap;
+  cursor: pointer; touch-action: manipulation;
+  transition: transform 120ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.imo-btn:active { transform: scale(0.97); }
+.imo-btn:focus { outline: none; }
+.imo-btn:focus-visible { outline: 2px solid var(--imo-glass); outline-offset: 3px; }
+.imo-ico { width: 24px; height: 24px; flex: none; color: var(--imo-glass); }
+@media (hover: hover) and (pointer: fine) {
+  .imo-btn:hover { border-color: var(--imo-glass); background: rgba(13, 11, 15, 0.78); }
+}
+.imo-btn-small { min-height: 48px; padding: 0 20px; font-size: 15px; }
+.imo-enter { min-height: 64px; padding: 0 40px; font-size: 18px; letter-spacing: 0.08em; }
+
+/* Wide landscape: two balanced rows on a shallow arc. */
+@media (min-width: 760px) and (orientation: landscape) {
+  .imo-hud { gap: 7px 14px; }
+  .imo-break { display: block; }
+  .imo-slot { --y: var(--arc); }
+}
+@media (max-width: 900px), (max-height: 480px) {
+  .imo-btn { font-size: 14px; padding: 0 18px 0 14px; gap: 9px; }
+  .imo-ico { width: 22px; height: 22px; }
+  .imo-btn-small { font-size: 14px; padding: 0 16px; }
+}
+
+/* A phone on its side with the browser's bars showing: about 300 to 400 points
+   of height. Smaller buttons, in two flat rows, so all of them sit between the
+   top edge and the piano. Opening.jsx (SHORT_H) uses the same height. */
+@media (max-height: 430px) and (orientation: landscape) {
+  .imo-hud { gap: 6px 10px; }
+  .imo-slot { --y: 0px; }
+  .imo-btn { min-height: 46px; border-radius: 23px; padding: 0 14px 0 11px; gap: 7px; }
+  .imo-ico { width: 20px; height: 20px; }
+}
+
+/* ---------- quiet preview helper ---------- */
+.imo-replay {
+  appearance: none; -webkit-appearance: none;
+  position: absolute; left: 12px; bottom: 12px;
+  min-height: 40px; padding: 0 14px; border-radius: 20px;
+  border: 1px solid rgba(244, 237, 226, 0.18);
+  background: rgba(13, 11, 15, 0.7);
+  color: rgba(244, 237, 226, 0.86);
+  font: 400 12px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.02em;
+  cursor: pointer; touch-action: manipulation;
+  opacity: 0; visibility: hidden;
+  transition: opacity 320ms ease, visibility 0s linear 320ms, transform 120ms ease;
+}
+.imo-replay.is-on { opacity: 1; visibility: visible; transition: opacity 320ms ease, visibility 0s, transform 120ms ease; }
+.imo-replay:active { transform: scale(0.97); }
+.imo-replay:focus { outline: none; }
+.imo-replay:focus-visible { outline: 2px solid var(--imo-glass); outline-offset: 3px; }
+
+/* ---------- cards ---------- */
+.imo-card {
+  max-width: min(100%, 420px);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 16px 20px; border-radius: 18px;
+  border: 1px solid rgba(244, 237, 226, 0.2);
+  background: rgba(13, 11, 15, 0.84);
+  text-align: center;
+}
+.imo-card p { margin: 0; font-size: 15px; line-height: 1.45; letter-spacing: 0.01em; }
+
+.imo-seat-slot {
+  position: absolute; display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+  opacity: 0; visibility: hidden;
+  transition: opacity 260ms ease, visibility 0s linear 260ms;
+}
+.imo-seat-slot.is-on { opacity: 1; visibility: visible; transition: opacity 260ms ease, visibility 0s; }
+.imo-seat-slot > * { pointer-events: auto; }
+.imo-seat-slot[data-compact="true"] .imo-card {
+  flex-direction: row; text-align: left; gap: 10px; padding: 8px 8px 8px 14px; max-width: 100%;
+}
+.imo-seat-slot[data-compact="true"] .imo-card p { font-size: 13px; line-height: 1.35; }
+.imo-seat-slot[data-compact="true"] .imo-btn-small { min-height: 44px; padding: 0 14px; font-size: 13px; flex: none; }
+
+/* Full screen layer for a game over the seated picture. */
+.imo-stage {
+  position: absolute; inset: 0;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 260ms ease, visibility 0s linear 260ms;
+}
+.imo-stage.is-on { opacity: 1; visibility: visible; transition: opacity 260ms ease, visibility 0s; }
+.imo-stage.is-on > * { pointer-events: auto; }
+
+.imo-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.imo-center-shade { background: var(--imo-night); }
+
+@media (prefers-reduced-motion: reduce) {
+  .imo-hud.is-enter .imo-slot { animation: imo-fade 300ms ease both; animation-delay: 0ms; }
+  .imo-btn, .imo-replay { transition: none; }
+}
+@keyframes imo-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- preview only: the "Preview as" control and the teacher's next group button ---------- */
+.imo-replay { min-height: 44px; border-radius: 22px; }
+.imo-btn-more { border-style: dashed; border-color: rgba(244, 237, 226, 0.4); background: rgba(13, 11, 15, 0.5); }
+.imo-extras {
+  position: absolute; right: 12px; bottom: 12px;
+  opacity: 0; visibility: hidden;
+  transition: opacity 320ms ease, visibility 0s linear 320ms;
+}
+.imo-extras.is-on { opacity: 1; visibility: visible; transition: opacity 320ms ease, visibility 0s; }
+.imo-extras, .imo-extras-left {
+  right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+.imo-extras-left { right: auto; left: max(12px, env(safe-area-inset-left, 0px)); }
+/* A quiet line of words at the bottom middle of the menu. */
+.imo-note {
+  position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  max-width: calc(100% - 24px); pointer-events: none;
+  opacity: 0; visibility: hidden;
+  transition: opacity 320ms ease, visibility 0s linear 320ms;
+}
+.imo-note.is-on { opacity: 1; visibility: visible; transition: opacity 320ms ease, visibility 0s; }
+/* The real app's corner buttons. Same quiet pill as the preview's helpers. */
+.imo-quiet {
+  appearance: none; -webkit-appearance: none; margin: 0;
+  min-height: 44px; padding: 0 16px; border-radius: 22px;
+  border: 1px solid rgba(244, 237, 226, 0.3);
+  background: rgba(13, 11, 15, 0.74);
+  color: #f4ede2;
+  font: 400 14px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.02em; white-space: nowrap;
+  cursor: pointer; touch-action: manipulation;
+  transition: transform 120ms ease, border-color 160ms ease;
+}
+.imo-quiet:active { transform: scale(0.97); }
+.imo-quiet:focus { outline: none; }
+.imo-quiet:focus-visible { outline: 2px solid var(--imo-glass); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .imo-quiet:hover { border-color: rgba(172, 214, 239, 0.7); } }
+.imo-who {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 22px;
+  border: 1px solid rgba(244, 237, 226, 0.18); background: rgba(13, 11, 15, 0.74);
+  color: #f4ede2; font: 400 14px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.02em; white-space: nowrap;
+  max-width: 100%; overflow: hidden;
+}
+.imo-who b { font: 700 15px/1.2 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; font-synthesis: none;
+  overflow: hidden; text-overflow: ellipsis; }
+.imo-who i { font-style: normal; color: var(--imo-glass); }
+.imo-who span { color: rgba(244, 237, 226, 0.86); }
+.imo-role { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.imo-role-btn, .imo-role-opt {
+  appearance: none; -webkit-appearance: none; margin: 0;
+  min-height: 44px; padding: 0 16px; border-radius: 22px;
+  border: 1px solid rgba(244, 237, 226, 0.18);
+  background: rgba(13, 11, 15, 0.7);
+  color: rgba(244, 237, 226, 0.86);
+  font: 400 12px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.02em; white-space: nowrap;
+  cursor: pointer; touch-action: manipulation;
+}
+.imo-role-btn { display: inline-flex; align-items: center; gap: 8px; }
+.imo-role-btn b { font-weight: 600; color: #f4ede2; font-size: 13px; }
+.imo-role-list {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 26px;
+  background: rgba(13, 11, 15, 0.9); border: 1px solid rgba(244, 237, 226, 0.2);
+  animation: imo-fade 160ms ease both;
+}
+.imo-role-opt { font-size: 14px; text-align: left; background: transparent; border-color: transparent; }
+.imo-role-opt[aria-checked="true"] { border-color: var(--imo-glass); color: #f4ede2; }
+.imo-role-btn:focus, .imo-role-opt:focus { outline: none; }
+.imo-role-btn:focus-visible, .imo-role-opt:focus-visible { outline: 2px solid var(--imo-glass); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .imo-role-btn:hover, .imo-role-opt:hover { border-color: rgba(172, 214, 239, 0.7); }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .imo-role-list { flex-direction: row; }
+}
+@media (orientation: portrait) and (max-width: 560px) {
+  .imo-extras:not(.imo-extras-left) { bottom: 64px; left: 12px; right: auto; }
+  .imo-role { align-items: flex-start; }
+  .imo-note { bottom: 116px; left: 12px; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .imo-quiet { transition: none; } .imo-quiet:active { transform: none; } }

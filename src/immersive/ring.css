@@ -1,0 +1,64 @@
+/* Places on the shared glass circle. Sizes are in 1600 by 900 units. */
+.rc-place {
+  position: absolute; display: flex; align-items: center; justify-content: center;
+  margin: 0; padding: 0; border: 0; background: none; color: #fff; border-radius: 50%;
+  font-family: ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; font-weight: 700; font-synthesis: none;
+  line-height: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+button.rc-place { pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; appearance: none; -webkit-appearance: none; }
+button.rc-place:focus { outline: none; }
+button.rc-place:focus-visible { outline: 3px solid #acd6ef; outline-offset: -6px; }
+button.rc-place:active .rc-name, button.rc-place:active .rc-mark { transform: scale(0.94); }
+.rc-name { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 110ms ease; }
+.rc-name .cg-acc { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); }
+.rc-name.has-count { font-size: 46px !important; }
+.rc-name.has-count .cg-acc { transform: scale(0.8); transform-origin: left center; }
+.rc-count {
+  margin-top: 3px; font: 600 26px/1 "Lexend", system-ui, sans-serif; color: #acd6ef;
+  text-shadow: 0 1px 2px rgba(5, 5, 12, 0.9);
+}
+.rc-place.is-lit { color: #0b0a0d; text-shadow: none; }
+.rc-place.is-lit::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 82px; height: 82px; margin: -41px 0 0 -41px; border-radius: 50%;
+  background: rgba(172, 214, 239, 0.96);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 0 14px rgba(172, 214, 239, 0.75);
+}
+.rc-place.is-lit .cg-acc { filter: none; }
+.rc-dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
+.rc-mark {
+  width: 74px; height: 74px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: rgba(11, 10, 13, 0.78); box-shadow: inset 0 0 0 2.5px #acd6ef;
+  color: #acd6ef; font: 600 40px/1 "Lexend", system-ui, sans-serif; text-shadow: none; transition: transform 110ms ease;
+}
+
+/* what sits in the middle of the circle */
+.rc-center {
+  position: absolute; left: 640px; top: 178px; width: 320px; height: 300px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
+  pointer-events: none; color: #fffaf0;
+  text-shadow: 0 2px 4px rgba(5, 5, 12, 0.85), 0 0 24px rgba(5, 5, 12, 0.8);
+}
+.rc-center > * { pointer-events: auto; }
+.rc-big { font: 700 128px/1.08 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; font-synthesis: none; }
+.rc-big .cg-acc { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); }
+.rc-mid { font: 700 46px/1.12 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; font-synthesis: none; text-wrap: balance; }
+.rc-sub {
+  font: 500 30px/1.2 ui-rounded, "Lexend", system-ui, sans-serif; color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(5, 5, 12, 1), 0 0 8px rgba(5, 5, 12, 0.95), 0 0 20px rgba(5, 5, 12, 0.85);
+  text-wrap: balance;
+}
+
+/* a quiet card of words beside the circle */
+.rc-note {
+  position: absolute; width: 380px; padding: 22px 26px; border-radius: 36px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.3);
+  color: #f4ede2; font: 400 30px/1.3 "Lexend", system-ui, sans-serif; text-wrap: balance;
+}
+.rc-note strong { font-weight: 600; color: #fff; }
+.rc-note .rc-note-title { display: block; font: 700 38px/1.15 ui-rounded, "Lexend", system-ui, sans-serif; color: #fffaf0; margin-bottom: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-name, .rc-mark { transition: none; }
+  button.rc-place:active .rc-name, button.rc-place:active .rc-mark { transform: none; }
+}

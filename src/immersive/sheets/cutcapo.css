@@ -1,0 +1,69 @@
+/* Cut Capo Studio in the dark sheet. The shared look is in studios.css; this
+   file holds what only this studio has: the "closest shape" note and the Builder. */
+
+.hs-cutcapo .stu .cc-honest {
+  font-size: 15px; line-height: 1.4; color: var(--stu-ink);
+  background: rgba(244, 173, 155, 0.1); border: 1px solid rgba(244, 173, 155, 0.5); border-radius: 16px; padding: 10px 14px;
+}
+
+/* ---------- Builder ---------- */
+/* faint note names on the neck */
+.hs-cutcapo .stu svg text[fill^="rgba(240,234,214"] {
+  fill: rgba(244, 237, 226, 0.7); paint-order: stroke; stroke: #3a2416; stroke-width: 3.5px; stroke-linejoin: round;
+}
+/* the "open" ring and the "mute" cross step left a little so the cross no longer sits on the nut */
+.hs-cutcapo .stu svg circle[fill="transparent"],
+.hs-cutcapo .stu svg circle[fill="none"][stroke="#f0c040"],
+.hs-cutcapo .stu svg circle[fill="none"][stroke="#5a5a72"] { transform: translateX(-13px); }
+.hs-cutcapo .stu svg g[style*="cursor"] { transform: translateX(-17px); }
+/* larger places to tap for "open" and "mute" (the drawing stays the same) */
+.hs-cutcapo .stu svg circle[fill="transparent"] { stroke: transparent; stroke-width: 10; pointer-events: all; }
+.hs-cutcapo .stu svg g > rect[fill="transparent"] { stroke: transparent; stroke-width: 9; pointer-events: all; }
+
+.hs-cutcapo .stu .cc-readout, .hs-cutcapo .stu .cc-saved {
+  background: var(--stu-card); border: 1px solid var(--stu-line); border-radius: 22px; padding: 14px 16px; gap: 8px;
+}
+.hs-cutcapo .stu .cc-readout-notes { font: 600 26px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.06em; color: var(--stu-blue); }
+.hs-cutcapo .stu .cc-namepanel {
+  background: rgba(172, 214, 239, 0.1); border: 1.5px solid var(--stu-blue); border-radius: 22px; padding: 14px 16px; gap: 6px;
+}
+.hs-cutcapo .stu .cc-name-main { font: 700 34px/1.15 var(--stu-round); font-synthesis: none; color: #fffaf0; }
+.hs-cutcapo .stu .cc-name-note { font: 400 16px/1.3 "Lexend", system-ui, sans-serif; color: var(--stu-soft); }
+.hs-cutcapo .stu .cc-name-alt { font-size: 17px; color: var(--stu-ink); }
+.hs-cutcapo .stu .cc-name-hint { font-size: 16px; line-height: 1.4; color: var(--stu-soft); }
+.hs-cutcapo .stu .cc-builder-actions { gap: 10px; }
+.hs-cutcapo .stu .cc-btn-row { gap: 10px; }
+.hs-cutcapo .stu .cc-act {
+  min-height: 54px; padding: 8px 20px; border-radius: 27px;
+  background: var(--stu-pill); border: 2px solid var(--stu-blue); color: var(--stu-ink);
+  font: 400 18px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.01em;
+}
+.hs-cutcapo .stu .cc-act.ghost { border: 1.5px solid rgba(244, 237, 226, 0.45); color: var(--stu-ink); }
+.hs-cutcapo .stu .cc-act:disabled { opacity: 0.45; }
+.hs-cutcapo .stu .cc-note-small { font-size: 14px; font-style: normal; color: var(--stu-soft); }
+.hs-cutcapo .stu .cc-saved-row { gap: 10px; }
+.hs-cutcapo .stu .cc-saved-open {
+  min-height: 48px; min-width: 0; align-items: center; padding: 6px 18px; border-radius: 24px;
+  background: var(--stu-pill); border: 1.5px solid var(--stu-line); color: var(--stu-ink);
+  font: 400 17px/1.2 "Lexend", system-ui, sans-serif;
+}
+.hs-cutcapo .stu .cc-saved-open span { font-size: 15px; color: var(--stu-soft); }
+.hs-cutcapo .stu .cc-saved-del {
+  flex: none; width: 48px; height: 48px; border-radius: 24px;
+  background: var(--stu-pill); border: 1.5px solid rgba(244, 173, 155, 0.6); color: var(--stu-coral); font-size: 17px;
+}
+
+/* wide: the neck across the top, the read out and the saving side by side below */
+@media (min-width: 960px) {
+  .hs-cutcapo .stu .cc-mode:has(> .cc-readout) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 18px; align-items: start;
+    max-width: 1040px; width: 100%; margin: 0 auto;
+  }
+  .hs-cutcapo .stu .cc-mode:has(> .cc-readout) > :is(.cc-sub, svg) { grid-column: 1 / -1; }
+}
+/* narrower: the neck keeps rows tall enough to tap and slides sideways */
+@media (max-width: 959px) {
+  .hs-cutcapo .stu .cc-mode:has(> .cc-readout) { overflow-x: auto; overscroll-behavior-x: contain; }
+  .hs-cutcapo .stu .cc-mode:has(> .cc-readout) > * { position: sticky; left: 0; flex: none; }
+  .hs-cutcapo .stu .cc-mode:has(> .cc-readout) > svg { position: static; width: 900px !important; }
+}

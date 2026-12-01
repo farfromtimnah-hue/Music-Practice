@@ -1947,3 +1947,33 @@ Worker change: a passkey registered by any active student row with the same styt
 Files: worker/src/household.js (new), worker/src/index.js, worker/test/household-passkey.test.mjs (new), PROGRESS.md.
 Test: node worker/test/household-passkey.test.mjs, 8 passed. node --check on both worker files OK. npx vite build OK.
 NOT DEPLOYED, awaiting review. Untested against real Stytch or a real phone.
+
+## Harmony design becomes the real app (2026-11-30 to 2026-12-01)
+
+NOT COMMITTED, NOT PUSHED, NOT DEPLOYED. Branch redesign-2026-11-29. Worker and database untouched. No write was sent to the live API: every test used a pretend sign in service on this computer.
+
+What changed
+- src/main.jsx now starts src/harmony/HarmonyApp.jsx. src/App.jsx is kept as it was (the check scripts read it) but is no longer part of the build.
+- Flow (rules in src/harmony/flow.js, proven by scripts/check-harmony-flow.mjs): sign in first over outside.jpg with no film on the page, then the learning style screen if none is saved, then the films, then the menu. A remembered session skips sign in. #songbook goes straight to the Songbook with no films. #/invite/<token> needs no sign in. Nothing else shows without a session.
+- Films are chosen in src/harmony/openingVideos.js, one line per instrument. Today all four lines point at arrival.mp4 and to-piano.mp4. A new instrument film means adding the files and changing one line.
+- Films never block: a failed film, 6 seconds with nothing moving, or no connection shows the menu over public/immersive/menu-still.jpg. The old error wall is gone. The iPhone fix (primeB and cueB) is unchanged.
+- Menu: real name, instrument and learning style at the bottom middle. Sign out bottom left, Change Learning Style bottom right (students). Sign out only (teacher). The teacher keeps the three groups.
+- Short sideways phone (Safari bars showing): the menu used to be pushed above the top edge. Now it uses smaller buttons under 430 points of height and is sized to the visible viewport (src/immersive/visibleViewport.js).
+- 15 minute lock: plain black screen. A tap goes to the Face ID step for the remembered person. The room stays loaded underneath (hidden and inert), so they return to where they were with no films. The Tuner is taken down while locked so the microphone stops.
+- Teacher: View Students and Add Student in the dark sheet (src/harmony/StudentsSheet.jsx around src/auth/StudentsAdmin.jsx). Every action kept. src/auth/Invite.jsx and EnrollSteps.jsx have the new look. Logic untouched. The invite text and page say Harmony and Theory.
+- Logging: every game and sheet takes onLog. The real app passes today's logActivity, so c5Log gets the same lines. The preview page passes its do nothing logger.
+- Tuner (src/tuner/Tuner.jsx): it asked for the microphone twice on opening and kept only one. Now one start at a time, and leaving stops every track, including a start still under way.
+- Name and icon: title Harmony and Theory, home screen name Harmony, icons from reference/harmony-icon/G3-keys-black.png with ?v=2, manifest with relative start_url "./" and scope "./".
+- Service worker (src/sw/swSource.js, built by vite.config.js): the page is network first, films and byte range requests are never touched, a "New version ready" card with an Update button, never reloads by itself. Coming from the old live service worker it takes over once without reloading the open page.
+- Two bugs found and fixed while testing: (1) the service worker listed a file Vite never writes, so it could not install at all (fixed with enforce: 'post', guarded by scripts/check-dist.mjs); (2) the chart is fitted with Oswald and Source Sans 3, which today's app loads from Google Fonts. The new shell did not load them, so charts came out different. They are now fetched quietly at start (src/harmony/chartFonts.js), never blocking, and charts match today's exactly.
+- Development only: with the dev server the real app talks to a pretend sign in service inside the tab (src/dev/). It is not in the production build. Add ?live=1 to use the real service.
+
+How to run every check
+- sh scripts/e2e/run-all.sh <folder for results>
+- It needs the dev server on port 5175, Google Chrome, and a Playwright and puppeteer-core already on this computer (none is added to the project).
+
+Not tested, needs a real device after publishing
+- Real Face ID or Touch ID sign in and real text codes.
+- The films and the short sideways menu on a real iPhone in Safari.
+- Installing to a real home screen and updating it there.
+- Also: a tool whose code cannot load shows a short message instead of a blank app. Full report, parity table and pictures of every screen: reference/harmony-build-report/REPORT.md. Final run of sh scripts/e2e/run-all.sh on 2026-12-01: ALL PASSED.

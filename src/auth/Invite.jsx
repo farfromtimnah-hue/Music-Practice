@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { inviteInfo, inviteSend, inviteVerify, inviteRegister } from "./api.js";
-import { css, EnrollFlow } from "./EnrollSteps.jsx";
+import { EnrollFlow } from "./EnrollSteps.jsx";
+import Stage from "../harmony/Stage.jsx";
 
 // Opened from a link the teacher texted (#/invite/<token>). No sign-in: the token in the URL
-// identifies ONE row, and the phone number on file never reaches this page — the Worker texts it.
+// identifies ONE row, and the phone number on file never reaches this page. The Worker texts it.
 export default function Invite({ token, onExit }) {
   const [info, setInfo] = useState(null);
   const [err, setErr] = useState("");
@@ -26,25 +27,23 @@ export default function Invite({ token, onExit }) {
   };
 
   return (
-    <div className="name-screen" style={{ maxWidth: 420, margin: "0 auto" }}>
-      <style>{css}</style>
-      <div><div className="pin-logo">♩♪♫♬</div><div className="pin-sub">Circle of Fifths</div></div>
-      {!info && !err && <div className="sa-note">Loading…</div>}
+    <Stage tall label="Set up this device">
+      {!info && !err && <p className="hy-status" role="status">Loading…</p>}
       {!info && err && <>
-        <div className="sa-err" style={{ textAlign: "center" }}>{err}</div>
-        <button className="ghost-btn" onClick={onExit}>Go to the app</button>
+        <p className="hy-err" role="alert">{err}</p>
+        <button type="button" className="hy-btn" onClick={onExit}>Go to the app</button>
       </>}
       {info && !sent && <>
-        <div className="pin-name" style={{ color: "var(--gold)" }}>Hi, {info.name}</div>
-        <div className="sa-note" style={{ textAlign: "center" }}>
-          Let's set up this device so {info.name} can sign in with Face ID / Touch ID — no PIN.
+        <h1 className="hy-h1" data-hy="invite-hi">Hi, {info.name}</h1>
+        <p className="hy-note">
+          Let's set up this device so {info.name} can sign in with Face ID / Touch ID. No PIN.
           We'll text a 6-digit code to the number your teacher has on file.
-        </div>
-        <div className="sa-err" style={{ textAlign: "center" }}>{err}</div>
-        <button className="primary-btn" disabled={busy} onClick={send}>{busy ? "Sending…" : "Send code"}</button>
+        </p>
+        <p className="hy-err" role="status">{err}</p>
+        <button type="button" className="hy-btn is-main" disabled={busy} onClick={send}>{busy ? "Sending…" : "Send code"}</button>
       </>}
       {info && sent && <EnrollFlow driver={driver} name={info.name} onDone={onExit} onLater={onExit}
         doneText={`${info.name} can now open the app on this device, tap their name, and sign in with Face ID / Touch ID / passcode.`} />}
-    </div>
+    </Stage>
   );
 }

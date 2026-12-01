@@ -1,0 +1,136 @@
+/* Circle Games, Look Up a Key and Preview This Key. Built on circle.css,
+   quiz.css and ring.css. Sizes are in 1600 by 900 units. */
+
+.gm-head { align-items: start; }
+.gm-kicker { display: block; font-size: max(22px, var(--small)); letter-spacing: 0.1em; text-transform: uppercase; color: var(--qz-blue); }
+.gm-head-title { display: block; font-size: max(28px, var(--small)); line-height: 1.2; color: #fff; }
+
+.gm-step { gap: 8px; }
+.gm-ask { font-size: 34px; line-height: 1.24; text-align: center; color: #fffaf0; text-wrap: balance; }
+.gm-ask strong { font-weight: 700; color: var(--qz-blue); font-family: ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; }
+.gm-callout {
+  align-self: center; padding: 6px 22px; border-radius: 26px; font-size: 28px; text-shadow: none;
+  background: rgba(11, 10, 13, 0.6); border: 2px solid var(--qz-coral); color: #fff;
+}
+.gm-hand-row { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 22px; }
+.gm-hand-row.is-know { gap: 40px; }
+.gm-side { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.gm-msg { min-height: 36px; font-size: 28px; line-height: 1.25; text-align: center; color: rgba(255, 255, 255, 0.88); }
+.gm-msg.is-bad { color: var(--qz-coral); font-weight: 600; }
+
+/* the hand */
+.gm-hand { width: 440px; height: auto; flex: none; display: block; touch-action: manipulation; text-shadow: none; overflow: visible; }
+.gm-hand-edge { stroke: #77747c; }
+.gm-hand-edge-fill { fill: #77747c; }
+.gm-hand-skin { stroke: #17161c; }
+.gm-hand-skin-fill { fill: #17161c; }
+.gm-hand-word { font: 400 19px/1 "Lexend", system-ui, sans-serif; fill: rgba(244, 237, 226, 0.8); }
+.gm-finger { cursor: pointer; outline: none; }
+.gm-finger circle { fill: #0b0a0d; stroke: rgba(244, 237, 226, 0.4); stroke-width: 1.5; }
+.gm-finger text { font: 700 28px/1 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; fill: #f4ede2; }
+.gm-finger.is-next circle { stroke: #acd6ef; stroke-width: 3.5; animation: gm-glow 1.2s ease-in-out infinite; }
+.gm-finger.is-next text { fill: #acd6ef; }
+.gm-finger.is-placed circle { fill: #24303a; stroke: rgba(172, 214, 239, 0.85); }
+.gm-finger.is-answer circle { fill: #acd6ef; stroke: #fff; }
+.gm-finger.is-answer text { fill: #0b0a0d; }
+.gm-finger.is-bad { animation: gm-shake 300ms ease-in-out; }
+@keyframes gm-glow { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.45; } }
+@keyframes gm-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
+@keyframes gm-pop { from { transform: scale(0.85); opacity: 0.4; } to { transform: none; opacity: 1; } }
+
+.gm-letter { touch-action: none; -webkit-user-select: none; user-select: none; }
+.gm-ghost {
+  position: fixed; left: 0; top: 0; z-index: 50; width: 60px; height: 60px; border-radius: 30px;
+  display: flex; align-items: center; justify-content: center; pointer-events: none;
+  background: rgba(11, 10, 13, 0.92); border: 2px solid #acd6ef; color: #f4ede2;
+  font: 400 28px/1 "Lexend", system-ui, sans-serif;
+}
+
+.gm-answer { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; animation: cg-fade 240ms ease both; }
+.gm-answer-big {
+  font: 700 200px/1 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; font-synthesis: none; color: #fffaf0;
+  text-shadow: 0 2px 4px rgba(5, 5, 12, 0.7), 0 0 24px rgba(5, 5, 12, 0.5);
+}
+.gm-answer-line { font-size: 40px; line-height: 1.2; color: rgba(255, 255, 255, 0.92); margin-bottom: 8px; }
+.gm-answer-line strong { font-weight: 700; color: #fff; }
+
+.gm-q-row { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 30px; }
+.gm-q-row .qz-question { text-align: left; }
+
+.gm-grp-lbl {
+  position: absolute; top: 66px; transform: translateX(-50%); white-space: nowrap; font: 600 max(26px, calc(11.5px / var(--s, 1)))/1.2 "Lexend", system-ui, sans-serif;
+  letter-spacing: 0.1em; text-transform: uppercase; color: #fff;
+  text-shadow: 0 1px 2px rgba(5, 5, 12, 1), 0 0 8px rgba(5, 5, 12, 0.95), 0 0 20px rgba(5, 5, 12, 0.85);
+}
+.gm-grid { font-size: 46px; }
+
+/* the family of a key */
+.gm-reveal { gap: 12px; justify-content: center; }
+.gm-reveal-top { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.gm-reveal-words { display: flex; flex-direction: column; gap: 12px; }
+.gm-title {
+  font: 700 46px/1.15 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; font-synthesis: none; color: #fffaf0;
+  text-shadow: 0 2px 4px rgba(5, 5, 12, 0.7), 0 0 20px rgba(5, 5, 12, 0.45);
+}
+.gm-line { display: flex; gap: 4px; }
+.gm-note {
+  min-width: 58px; height: 64px; padding: 0 6px; border-radius: 18px; display: inline-flex; align-items: center; justify-content: center;
+  font: 700 40px/1 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; color: #fff;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+.gm-note.is-acc { color: var(--qz-blue); }
+.gm-note.is-now { transform: scale(1.14); background: rgba(244, 237, 226, 0.2); }
+.gm-reveal-btns { justify-content: center; }
+.gm-reveal-btns .qz-btn { gap: 12px; flex: 1; font-size: max(27px, var(--small)); }
+.gm-reveal-btns .qz-btn[aria-pressed="true"] { border: 2px solid var(--qz-blue); }
+.gm-kb { width: min(100%, 640px); align-self: center; animation: cg-fade 220ms ease both; }
+.gm-kb #kbsWhiteLit stop { stop-color: #acd6ef; }
+.gm-kb #kbsBlackLit stop { stop-color: #5d9cc0; }
+
+/* stickers: the badges stay as they are in the app (src/circlefill/circleStyles.js) */
+.cg-sticker { border-radius: 50%; border: 2px solid #3b3a44; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; flex: none; text-shadow: none; }
+.cg-sticker.off { background: transparent; border-style: dashed; border-color: rgba(244, 237, 226, 0.4); }
+.cg-sticker.pop { animation: gm-pop 280ms ease-out; }
+.cg-sticker-emoji { line-height: 1; }
+.cg-sticker-name { font-family: ui-rounded, "Lexend", system-ui, sans-serif; font-weight: 600; color: #f4ede2; line-height: 1; font-size: 28px !important; }
+.cg-sticker.off .cg-sticker-name { color: rgba(244, 237, 226, 0.75); font-size: 36px !important; }
+.gm-stickers-body { justify-content: center; gap: 14px; }
+.gm-stickers { display: grid; grid-template-columns: repeat(5, auto); gap: 12px 22px; justify-content: center; }
+.gm-stickers-count { font-size: 28px; text-align: center; color: rgba(255, 255, 255, 0.9); }
+
+/* results beside the circle */
+.gm-pct { font-size: 108px; }
+.gm-mid-small { font-size: 34px; line-height: 1.18; }
+.gm-result-line { display: block; }
+.gm-result-msg { display: block; margin-top: 14px; }
+
+/* Look Up a Key: the seven chords beside the circle */
+.lk-chord {
+  position: absolute; top: calc(var(--y) + 52px - var(--tile-h) / 2); width: 330px; height: var(--tile-h);
+  border-radius: calc(var(--tile-h) / 2); padding: 0 26px 0 14px;
+  display: flex; align-items: center; gap: 16px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.3); color: #f4ede2;
+  animation: cg-fade 220ms ease both;
+}
+.lk-chord.is-main { border: 2px solid #acd6ef; }
+.lk-num {
+  flex: none; width: 62px; height: 62px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font: 600 32px/1 "Lexend", system-ui, sans-serif; color: #f4ede2; box-shadow: inset 0 0 0 2px rgba(244, 237, 226, 0.6);
+}
+.lk-chord.is-Major .lk-num { background: #f4ede2; color: #0b0a0d; box-shadow: none; }
+.lk-chord.is-dim .lk-num { box-shadow: none; border: 2px dashed rgba(244, 237, 226, 0.7); }
+.lk-name { font: 700 46px/1 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; font-synthesis: none; color: #fffaf0; min-width: 78px; }
+.lk-q { font-size: max(27px, calc(11.5px / var(--s, 1))); line-height: 1.1; color: rgba(244, 237, 226, 0.88); }
+.lk-sig { font: 500 28px/1.25 ui-rounded, "Lexend", system-ui, sans-serif; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-finger.is-next circle, .gm-finger.is-bad, .cg-sticker.pop { animation: none; }
+  .gm-note { transition: none; }
+  .gm-note.is-now { transform: none; }
+}
+.lk-title { display: flex; align-items: baseline; justify-content: center; gap: 14px; }
+.lk-key { font-size: 96px; line-height: 1.02; }
+.rc-center.is-tight { gap: 4px; }
+.lk-sig { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.lk-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; max-width: 250px; font-size: 29px; line-height: 1.2; color: #fff; }
+.lk-item { display: inline-flex; align-items: center; white-space: nowrap; }

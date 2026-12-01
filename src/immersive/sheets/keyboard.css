@@ -1,0 +1,171 @@
+/* Keyboard Studio inside the dark sheet. Look only: every rule starts with
+   .hs-keyboard so it wins over the styles the studio brings with it.
+   White keys stay white, black keys stay black, lit keys are pale blue. */
+
+.hs-keyboard .kbs-screen {
+  min-height: 0; max-width: 920px; margin: 0 auto; padding: 0; gap: 14px;
+  color: var(--hx-ink); font-size: 17px; line-height: 1.45;
+}
+.hs-keyboard .kbs-screen * { font-family: "Lexend", system-ui, sans-serif; letter-spacing: 0.01em; }
+.hs-keyboard .kbs-body { gap: 14px; }
+
+/* The sheet already has the title and "Back to menu". */
+.hs-keyboard .kbs-header { display: none; }
+
+.hs-keyboard .kbs-screen button {
+  appearance: none; -webkit-appearance: none; margin: 0;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform 110ms ease, border-color 120ms ease;
+}
+.hs-keyboard .kbs-screen button:focus { outline: none; }
+.hs-keyboard .kbs-screen button:focus-visible { outline: 3px solid var(--hx-blue); outline-offset: 3px; }
+
+/* in-tool "go back one step" links: quiet pills */
+.hs-keyboard .kbs-back {
+  min-height: 44px; padding: 0 18px; border-radius: 22px;
+  border: 1px solid var(--hx-line); background: rgba(11, 10, 13, 0.72); color: rgba(244, 237, 226, 0.9);
+  font-size: 15px;
+}
+
+.hs-keyboard .kbs-screen .kbs-h2,
+.hs-keyboard .kbs-screen .kbs-target,
+.hs-keyboard .kbs-screen .kbs-mode-t,
+.hs-keyboard .kbs-screen .kbs-gate-q { font-family: var(--hx-round); font-weight: 700; font-synthesis: none; }
+.hs-keyboard .kbs-h2 { font-size: 34px; line-height: 1.15; color: #fffaf0; }
+.hs-keyboard .kbs-note {
+  font-size: 17px; line-height: 1.45; color: var(--hx-ink);
+  background: var(--hx-card); border: 1px solid var(--hx-line); border-radius: 22px; padding: 14px 18px;
+}
+.hs-keyboard .kbs-note b { color: var(--hx-blue); font-weight: 600; }
+.hs-keyboard .kbs-sublbl { font-size: 14px; letter-spacing: 0.12em; color: var(--hx-blue); margin-top: 4px; }
+
+/* the two ways to practise */
+.hs-keyboard .kbs-mode {
+  min-height: 84px; padding: 14px 24px; border-radius: 28px; gap: 2px; justify-content: center;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45);
+}
+.hs-keyboard .kbs-mode:active { transform: scale(0.98); border-color: var(--hx-blue); background: rgba(11, 10, 13, 0.8); }
+.hs-keyboard .kbs-mode-t { font-size: 26px; color: #fffaf0; }
+.hs-keyboard .kbs-mode-s { font-size: 16px; color: var(--hx-soft); line-height: 1.4; }
+
+/* every answer and choice button: dark pill */
+.hs-keyboard .kbs-pick,
+.hs-keyboard .kbs-qual,
+.hs-keyboard .kbs-choice,
+.hs-keyboard .kbs-num,
+.hs-keyboard .kbs-chip,
+.hs-keyboard .kbs-showme {
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: var(--hx-ink);
+  font-weight: 600; letter-spacing: 0.01em;
+}
+.hs-keyboard .kbs-pickgrid, .hs-keyboard .kbs-chips { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; }
+.hs-keyboard .kbs-pick { min-height: 56px; padding: 6px 4px; border-radius: 28px; font-size: 20px; }
+.hs-keyboard .kbs-pick.sharp { border-color: rgba(172, 214, 239, 0.75); color: var(--hx-blue); }
+.hs-keyboard .kbs-pick.flat { border-color: rgba(244, 173, 155, 0.75); color: var(--hx-coral); }
+.hs-keyboard .kbs-pick.neither { border-color: rgba(255, 250, 240, 0.8); color: #fffaf0; }
+.hs-keyboard .kbs-pick:active, .hs-keyboard .kbs-qual:active, .hs-keyboard .kbs-chip:active { background: rgba(11, 10, 13, 0.8); transform: scale(0.97); }
+.hs-keyboard .kbs-pick.on, .hs-keyboard .kbs-qual.on, .hs-keyboard .kbs-chip.on {
+  border: 3px solid var(--hx-blue); background: rgba(172, 214, 239, 0.16); color: var(--hx-blue);
+}
+.hs-keyboard .kbs-qualgrid { gap: 10px; }
+.hs-keyboard .kbs-qual { min-height: 56px; padding: 6px 8px; border-radius: 28px; font-size: 18px; }
+
+.hs-keyboard .kbs-legend { gap: 18px; flex-wrap: wrap; font-size: 15px; color: var(--hx-soft); }
+.hs-keyboard .kbs-legend .dot { width: 12px; height: 12px; margin-right: 7px; }
+.hs-keyboard .kbs-legend .dot.sharp { background: var(--hx-blue); }
+.hs-keyboard .kbs-legend .dot.flat { background: var(--hx-coral); }
+.hs-keyboard .kbs-legend .dot.neither { background: #fffaf0; }
+
+.hs-keyboard .kbs-target { font-size: 56px; letter-spacing: 0.01em; color: #fffaf0; line-height: 1.05; }
+.hs-keyboard .kbs-target span { font-size: 16px; letter-spacing: 0.12em; color: var(--hx-soft); font-weight: 400; }
+
+/* the question card */
+.hs-keyboard .kbs-gate { gap: 14px; background: var(--hx-card); border: 1px solid var(--hx-line); border-radius: 22px; padding: 18px; }
+.hs-keyboard .kbs-gate-step { font-size: 14px; letter-spacing: 0.12em; color: var(--hx-blue); }
+.hs-keyboard .kbs-gate-q { font-size: 24px; line-height: 1.25; color: #fffaf0; text-wrap: balance; }
+.hs-keyboard .kbs-two { gap: 12px; }
+.hs-keyboard .kbs-choice { min-height: 72px; padding: 8px; border-radius: 36px; font-size: 22px; }
+.hs-keyboard .kbs-choice.sharp { border-color: rgba(172, 214, 239, 0.75); color: var(--hx-blue); }
+.hs-keyboard .kbs-choice.flat { border-color: rgba(244, 173, 155, 0.75); color: var(--hx-coral); }
+.hs-keyboard .kbs-numgrid { gap: 10px; }
+.hs-keyboard .kbs-num { min-height: 56px; padding: 4px 0; border-radius: 28px; font-size: 22px; }
+.hs-keyboard .kbs-num:active { border-color: var(--hx-blue); color: var(--hx-blue); transform: scale(0.97); }
+.hs-keyboard .kbs-chip { min-height: 56px; padding: 4px 2px; border-radius: 28px; font-size: 19px; }
+.hs-keyboard .kbs-hint { font-size: 15px; letter-spacing: 0.01em; color: var(--hx-soft); }
+
+.hs-keyboard .kbs-feedback { font-size: 18px; font-weight: 600; line-height: 1.4; border-radius: 18px; padding: 12px 16px; }
+.hs-keyboard .kbs-feedback.ok { color: var(--hx-blue); background: rgba(172, 214, 239, 0.1); border: 1.5px solid rgba(172, 214, 239, 0.6); }
+.hs-keyboard .kbs-feedback.no { color: var(--hx-coral); background: rgba(244, 173, 155, 0.09); border: 1.5px solid rgba(244, 173, 155, 0.6); }
+.hs-keyboard .kbs-feedback.shown { color: #fffaf0; background: rgba(244, 237, 226, 0.07); border: 1.5px solid rgba(244, 237, 226, 0.5); }
+
+.hs-keyboard .kbs-gate-actions { gap: 12px; }
+.hs-keyboard .kbs-primary {
+  min-height: 54px; padding: 8px 26px; border-radius: 27px;
+  background: rgba(11, 10, 13, 0.8); border: 2px solid var(--hx-blue); color: var(--hx-ink);
+  font-size: 18px; font-weight: 400; letter-spacing: 0.01em;
+}
+.hs-keyboard .kbs-primary:disabled { opacity: 0.5; }
+.hs-keyboard .kbs-primary:active:not(:disabled) { transform: scale(0.97); }
+/* "Show Me": same words, without the little picture in front. */
+.hs-keyboard .kbs-showme { min-height: 54px; padding: 8px 26px; border-radius: 27px; font-size: 0; font-weight: 400; display: inline-flex; align-items: center; justify-content: center; }
+.hs-keyboard .kbs-showme::after { content: "Show Me"; font-size: 18px; }
+.hs-keyboard .kbs-showme:active { border-color: var(--hx-blue); color: var(--hx-ink); transform: scale(0.97); }
+
+/* ---------- the answer: bar, hand switch, keyboard, fingering ---------- */
+.hs-keyboard .kbs-revealbar { background: var(--hx-card); border: 1px solid var(--hx-line); border-radius: 22px; padding: 12px 18px; }
+.hs-keyboard .kbs-revealtag { font-size: 14px; letter-spacing: 0.12em; color: var(--hx-blue); font-weight: 600; }
+.hs-keyboard .kbs-sig { font-size: 20px; letter-spacing: 0.06em; color: #fffaf0; font-weight: 600; }
+
+.hs-keyboard .kbs-handbar { gap: 6px; background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); border-radius: 30px; padding: 5px; }
+.hs-keyboard .kbs-handbtn { min-height: 48px; padding: 4px; border-radius: 24px; border: 2px solid transparent; background: transparent; color: var(--hx-soft); font-size: 17px; font-weight: 400; letter-spacing: 0.01em; }
+.hs-keyboard .kbs-handbtn.on { background: rgba(172, 214, 239, 0.16); border-color: var(--hx-blue); color: var(--hx-blue); font-weight: 600; }
+.hs-keyboard .kbs-handnote { font-size: 16px; color: var(--hx-soft); }
+.hs-keyboard .kbs-handnote b { color: var(--hx-blue); font-weight: 600; }
+
+.hs-keyboard .kbs-kbwrap { background: #0b0a0d; border: 1px solid var(--hx-line); border-radius: 22px; padding: 10px; }
+/* lit white key: pale blue, clearly not white */
+.hs-keyboard #kbsWhiteLit stop:nth-child(1) { stop-color: #6fb2dc; }
+.hs-keyboard #kbsWhiteLit stop:nth-child(2) { stop-color: #8cc6ea; }
+.hs-keyboard #kbsWhiteLit stop:nth-child(3) { stop-color: #acd6ef; }
+.hs-keyboard #kbsWhiteLit stop:nth-child(4) { stop-color: #79b9e0; }
+/* lit black key: a deeper blue with a bright pale blue edge, clearly not black */
+.hs-keyboard #kbsBlackLit stop:nth-child(1) { stop-color: #2f6f96; }
+.hs-keyboard #kbsBlackLit stop:nth-child(2) { stop-color: #4f9bc9; }
+.hs-keyboard #kbsBlackLit stop:nth-child(3) { stop-color: #3b82ad; }
+.hs-keyboard #kbsBlackLit stop:nth-child(4) { stop-color: #235a7c; }
+.hs-keyboard #kbsGlow feDropShadow { flood-color: #acd6ef; }
+.hs-keyboard .kbs-kbwrap [stroke="#8a6410"] { stroke: #2d6f97; stroke-width: 1.4px; }
+.hs-keyboard .kbs-kbwrap [stroke="#f0c040"] { stroke: #d6ecf8; stroke-width: 2.2px; }
+.hs-keyboard .kbs-kbwrap [fill="#5b1220"] { fill: #2b2a33; }
+.hs-keyboard .kbs-kbwrap text { font-family: "Lexend", system-ui, sans-serif; font-weight: 600; }
+/* finger number, then note name: dark on a lit white key, white on a lit black key */
+.hs-keyboard .kbs-kbwrap text[fill="#2a1e04"] { fill: #0b0a0d; font-size: 26px; }
+.hs-keyboard .kbs-kbwrap text[fill="#4a3a10"] { fill: #0b0a0d; font-size: 17px; }
+.hs-keyboard .kbs-kbwrap text[fill="#fff8e0"] { fill: #ffffff; font-size: 20px; }
+.hs-keyboard .kbs-kbwrap text[fill="#ffe9a8"] { fill: #ffffff; font-size: 12.5px; }
+
+.hs-keyboard .kbs-fingerrow { gap: 8px; }
+.hs-keyboard .kbs-fingercell { min-width: 56px; background: var(--hx-card); border: 1px solid var(--hx-line); border-radius: 18px; padding: 8px 4px; gap: 0; }
+.hs-keyboard .kbs-fnote { font-size: 17px; font-weight: 400; color: var(--hx-soft); }
+.hs-keyboard .kbs-ffing { font-size: 26px; font-weight: 700; font-family: var(--hx-round); font-synthesis: none; color: var(--hx-blue); line-height: 1.2; }
+
+@media (max-width: 900px), (max-height: 480px) {
+  .hs-keyboard .kbs-h2 { font-size: 28px; }
+  .hs-keyboard .kbs-target { font-size: 44px; }
+  .hs-keyboard .kbs-gate-q { font-size: 21px; }
+}
+@media (max-width: 420px) {
+  .hs-keyboard .kbs-pickgrid, .hs-keyboard .kbs-chips { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+  .hs-keyboard .kbs-fingerrow { gap: 5px; }
+  .hs-keyboard .kbs-fingercell { min-width: 38px; padding: 6px 2px; border-radius: 14px; }
+  .hs-keyboard .kbs-fnote { font-size: 15px; }
+  .hs-keyboard .kbs-ffing { font-size: 22px; }
+  .hs-keyboard .kbs-kbwrap { padding: 6px; border-radius: 16px; }
+  .hs-keyboard .kbs-primary, .hs-keyboard .kbs-showme { padding-left: 18px; padding-right: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-keyboard .kbs-screen button { transition: none; }
+  .hs-keyboard .kbs-screen button:active,
+  .hs-keyboard .kbs-primary:active:not(:disabled) { transform: none; }
+}

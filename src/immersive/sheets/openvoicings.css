@@ -1,0 +1,3 @@
+/* Open Voicings Studio in the dark sheet. Almost all of its look is shared
+   with the other two studios: see studios.css. */
+.hs-openvoicings .stu .ov-intro { max-width: 900px; }

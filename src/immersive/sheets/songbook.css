@@ -1,0 +1,350 @@
+/* Songbook inside the preview sheet.
+
+   THE CHART IS PARKED. Nothing in this file changes the size, spacing or font
+   of the chart view (.sb-fixed > .sb-pane: its top bar, the chart body and the
+   Prev / Next row). The top bar and the Prev / Next row decide how much room
+   the chart gets, so in there this file changes COLOURS ONLY (colour,
+   background, border colour, corner radius). Inside the chart body (.sb-body)
+   it changes one thing: the small quality letters of a chord go from gold to
+   pale blue, to follow the chord colour.
+
+   Everything else (the list of songs, pickers, search, dialogs) gets the
+   family look: Lexend, rounded headings, dark pills, one pale blue accent. */
+
+/* =====================================================================
+   1. THE CHART VIEW: same box and same inherited text settings as the app
+   ===================================================================== */
+
+/* In the app the chart view is the whole screen. Here it would sit under the
+   sheet header and inside its padding, which would give the chart a smaller
+   box and so a different fit. Put it over the whole screen instead. The
+   inherited text settings are put back to what the app's page gives it
+   (16px, normal line height), because the sheet's own 17px / 1.45 would
+   otherwise leak into the rows that have no size of their own. */
+/* The sheet fades its content in with an animation that stays applied, and
+   that keeps everything inside it underneath the sheet header, dialogs and
+   the full screen chart included. For the Songbook the fade is moved onto the
+   list screen and lets go when it ends. */
+.hs-songbook .hs-main { animation: none; }
+.hs-songbook .sb-wrap { animation: cg-fade 240ms ease; }
+
+.hs-songbook .sb.sb-fixed {
+  position: fixed; left: 0; top: 0; right: 0; z-index: 60;
+  font-size: 16px; line-height: normal; font-weight: 400; font-style: normal;
+  letter-spacing: normal; text-transform: none; text-align: start;
+  background: #0b0a0d;
+}
+/* The app's page starts every element with no margin and no padding. Same
+   here, at zero weight, so every rule of the Songbook still wins as it does
+   in the app. */
+:where(.hs-songbook .sb) :where(*, *::before, *::after) { margin: 0; padding: 0; }
+
+/* ---- top bar and Prev / Next: colours only ---- */
+.hs-songbook .sb-pane-head .sb-back,
+.hs-songbook .sb-pane-head .sb-tool,
+.hs-songbook .sb-pane-head .sb-key-main,
+.hs-songbook .sb-pane-head select {
+  background: rgba(11, 10, 13, 0.8); border-color: rgba(244, 237, 226, 0.34); color: #f4ede2;
+  border-radius: 999px;
+}
+.hs-songbook .sb-pane-head .sb-key-main { color: #acd6ef; }
+.hs-songbook .sb-pane-head .sb-tool.on { color: #acd6ef; border-color: #acd6ef; }
+.hs-songbook .sb-pane-head .sb-pos { color: rgba(244, 237, 226, 0.78); border-color: rgba(244, 237, 226, 0.3); border-radius: 999px; }
+.hs-songbook .sb-pane-head .sb-page { color: #acd6ef; border-color: rgba(172, 214, 239, 0.55); background: rgba(172, 214, 239, 0.1); border-radius: 999px; }
+.hs-songbook .sb-pane-head .sb-title { color: #fffaf0; }
+.hs-songbook .sb-pane-head .sb-alt,
+.hs-songbook .sb-pane-head .sb-meta,
+.hs-songbook .sb-pane-head .sb-capo-lbl,
+.hs-songbook .sb-pane-head .sb-cc-hint { color: rgba(244, 237, 226, 0.74); }
+.hs-songbook .sb-pane-head .sb-bar-leader { color: rgba(244, 237, 226, 0.74); border-color: rgba(244, 237, 226, 0.3); border-radius: 999px; }
+.hs-songbook .sb-pane-head .sb-bar-leader b { color: #f4ede2; }
+.hs-songbook .sb-pane-head .sb-bar-leader::before { color: rgba(244, 237, 226, 0.5); }
+.hs-songbook .sb-pane-head .sb-legend-i { color: #f4ede2; background: rgba(244, 237, 226, 0.06); border-color: rgba(244, 237, 226, 0.22); }
+.hs-songbook .sb-pane-head .sb-legend-i b { color: #acd6ef; }
+.hs-songbook .sb-pane-head .sb-notice { background: rgba(172, 214, 239, 0.08); border-color: rgba(172, 214, 239, 0.4); color: #f4ede2; }
+.hs-songbook .sb-pane-head .sb-notice b { color: #acd6ef; }
+.hs-songbook .sb-pane-head .sb-notice .sb-tool { color: #f4ede2; border-color: rgba(244, 237, 226, 0.34); }
+.hs-songbook .sb-nav button { background: rgba(11, 10, 13, 0.8); border-color: rgba(244, 237, 226, 0.34); color: #acd6ef; border-radius: 22px; }
+.hs-songbook .sb-nav button:disabled { color: rgba(244, 237, 226, 0.74); }
+.hs-songbook .sb-nav .sb-nav-song { color: rgba(244, 237, 226, 0.74); }
+.hs-songbook .sb-pane-head button:focus-visible,
+.hs-songbook .sb-pane-head select:focus-visible,
+.hs-songbook .sb-nav button:focus-visible { outline: 2px solid #acd6ef; outline-offset: 1px; }
+
+/* ---- inside the chart: the chord colour only ---- */
+.hs-songbook .sb-body .sb-chord small { color: #9cc3da; }
+
+/* =====================================================================
+   2. THE LIST SCREEN (set list, pickers, search)
+   ===================================================================== */
+.hs-songbook .sb:not(.sb-fixed) {
+  background: transparent; min-height: 0; padding-bottom: 0;
+  color: #f4ede2; font-family: "Lexend", system-ui, sans-serif;
+}
+.hs-songbook .sb-wrap { max-width: 900px; padding: 0; }
+/* The sheet already shows the title and a way back to the menu. */
+.hs-songbook .sb-wrap .sb-top { display: none; }
+
+.hs-songbook .sb-wrap .sb-row,
+.hs-songbook .sb-wrap .sb-chips { gap: 10px; margin: 4px 0 12px; }
+.hs-songbook .sb-wrap select,
+.hs-songbook .sb-wrap input[type=date],
+.hs-songbook .sb-wrap input[type=search],
+.hs-songbook .sb-modal select,
+.hs-songbook .sb-modal input[type=search] {
+  min-height: 52px; padding: 8px 20px; border-radius: 26px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #f4ede2;
+  font: 400 17px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.01em;
+  color-scheme: dark;
+}
+.hs-songbook .sb-wrap select, .hs-songbook .sb-modal select { padding-right: 14px; cursor: pointer; }
+.hs-songbook .sb-wrap input::placeholder,
+.hs-songbook .sb-modal input::placeholder { color: rgba(244, 237, 226, 0.62); }
+.hs-songbook .sb-wrap select:focus-visible,
+.hs-songbook .sb-wrap input:focus-visible,
+.hs-songbook .sb-modal select:focus-visible,
+.hs-songbook .sb-modal input:focus-visible { outline: 3px solid #acd6ef; outline-offset: 2px; }
+
+.hs-songbook .sb-chip {
+  min-height: 48px; padding: 6px 20px; border-radius: 24px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #f4ede2;
+  font: 400 16px/1.2 "Lexend", system-ui, sans-serif; touch-action: manipulation;
+}
+.hs-songbook .sb-chip.on { border: 2px solid #acd6ef; color: #acd6ef; background: rgba(11, 10, 13, 0.8); }
+
+.hs-songbook .sb-wrap .sb-muted { font-size: 15px; line-height: 1.4; color: rgba(244, 237, 226, 0.78); }
+.hs-songbook .sb-wrap .sb-banner {
+  background: rgba(244, 173, 155, 0.08); border: 1.5px solid rgba(244, 173, 155, 0.6); color: #f4ede2;
+  border-radius: 18px; padding: 12px 16px; font-size: 15px; line-height: 1.4; margin: 10px 0 12px;
+}
+.hs-songbook .sb-wrap .sb-pc-notice {
+  background: rgba(172, 214, 239, 0.08); border: 1.5px solid rgba(172, 214, 239, 0.45); color: #f4ede2;
+  border-radius: 18px; padding: 12px 16px; font-size: 15px; line-height: 1.4;
+}
+.hs-songbook .sb-wrap .sb-pc-notice b { color: #acd6ef; }
+
+.hs-songbook .sb-ov-bar { gap: 10px; margin: 10px 0 4px; }
+.hs-songbook .sb-ov-btn {
+  min-height: 48px; padding: 6px 20px; border-radius: 24px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #f4ede2;
+  font: 400 16px/1.2 "Lexend", system-ui, sans-serif; touch-action: manipulation;
+}
+.hs-songbook .sb-ov-btn.on { border: 2px solid #acd6ef; color: #acd6ef; background: rgba(11, 10, 13, 0.8); }
+.hs-songbook .sb-ov-btn.danger { border-color: #f4ad9b; color: #f4ad9b; }
+.hs-songbook .sb-ov-flag {
+  min-height: 36px; padding: 4px 14px; font-size: 14px; font-weight: 400;
+  background: rgba(172, 214, 239, 0.1); border: 1.5px solid #acd6ef; color: #acd6ef;
+}
+.hs-songbook .sb-ov-flag .dot { background: #acd6ef; }
+
+.hs-songbook .sb-list { gap: 10px; margin-top: 10px; }
+.hs-songbook .sb-chartcount { font-size: 15px; color: rgba(244, 237, 226, 0.78); margin: 2px 4px 4px; }
+.hs-songbook .sb-empty { color: rgba(244, 237, 226, 0.78); font-size: 17px; line-height: 1.45; padding: 22px 8px; }
+
+.hs-songbook .sb-item {
+  min-height: 64px; gap: 14px; padding: 10px 18px; border-radius: 22px;
+  background: rgba(244, 237, 226, 0.06); border: 1px solid rgba(244, 237, 226, 0.22); color: #f4ede2;
+  font-family: "Lexend", system-ui, sans-serif; touch-action: manipulation;
+}
+.hs-songbook .sb-item:focus-visible { outline: 3px solid #acd6ef; outline-offset: 2px; }
+.hs-songbook .sb-item.dragover { border-color: #acd6ef; }
+.hs-songbook .sb-item.nochart { border-style: dashed; }
+.hs-songbook .sb-item.nochart .sb-item-title { color: #f4ede2; }
+.hs-songbook .sb-num {
+  font: 700 20px/1 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; font-synthesis: none;
+  color: rgba(244, 237, 226, 0.7); min-width: 26px;
+}
+.hs-songbook .sb-item-title { font-size: 18px; font-weight: 600; line-height: 1.25; color: #fffaf0; }
+.hs-songbook .sb-item-sub { font-size: 15px; line-height: 1.35; color: rgba(244, 237, 226, 0.74); margin-top: 3px; }
+.hs-songbook .sb-item-leader { font-size: 15px; color: rgba(244, 237, 226, 0.74); }
+.hs-songbook .sb-item-leader::before { color: rgba(244, 237, 226, 0.5); }
+.hs-songbook .sb-item-lang,
+.hs-songbook .sb-item-added,
+.hs-songbook .sb-endsong-tag,
+.hs-songbook .sb-nochart-tag {
+  font-size: 13px; letter-spacing: 0.08em; border-radius: 10px; padding: 3px 9px; white-space: nowrap;
+  color: rgba(244, 237, 226, 0.8); border: 1px solid rgba(244, 237, 226, 0.26);
+}
+.hs-songbook .sb-item-added, .hs-songbook .sb-endsong-tag { color: #acd6ef; border-color: rgba(172, 214, 239, 0.5); }
+.hs-songbook .sb-nochart-tag { color: #f4ad9b; border-color: rgba(244, 173, 155, 0.55); }
+.hs-songbook .sb-hit { font-size: 15px; line-height: 1.35; color: rgba(244, 237, 226, 0.8); font-style: normal; margin-top: 4px; }
+.hs-songbook .sb-hit b { color: #acd6ef; font-weight: 600; }
+
+.hs-songbook .sb-endsong { border-style: dashed; border-color: rgba(244, 237, 226, 0.3); background: rgba(11, 10, 13, 0.45); }
+.hs-songbook .sb-endsong .sb-num { font-size: 14px; letter-spacing: 0.08em; color: rgba(244, 237, 226, 0.7); }
+.hs-songbook .sb-endsong-empty { color: rgba(244, 237, 226, 0.8); font-style: normal; }
+.hs-songbook .sb-endsong-clear {
+  min-height: 44px; padding: 4px 16px; border-radius: 22px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #f4ede2;
+  font: 400 15px/1.2 "Lexend", system-ui, sans-serif;
+}
+.hs-songbook .sb-key-btn {
+  min-width: 48px; min-height: 48px; padding: 4px 12px; border-radius: 24px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #acd6ef;
+  font: 600 17px/1 "Lexend", system-ui, sans-serif; letter-spacing: 0.02em;
+}
+.hs-songbook .sb-key-btn.changed { border: 2px solid #acd6ef; background: rgba(172, 214, 239, 0.12); }
+.hs-songbook .sb-row-edit { gap: 8px; }
+.hs-songbook .sb-move {
+  min-width: 48px; min-height: 48px; border-radius: 24px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #f4ede2;
+}
+.hs-songbook .sb-move.rm { border-color: #f4ad9b; color: #f4ad9b; }
+
+/* =====================================================================
+   3. DIALOGS (they float over the page, so they take no room from the chart)
+   ===================================================================== */
+.hs-songbook .sb-modal {
+  background: rgba(11, 10, 13, 0.84);
+  color: #f4ede2; font: 400 16px/1.45 "Lexend", system-ui, sans-serif;
+  letter-spacing: normal; text-transform: none;
+  padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+}
+.hs-songbook .sb-sheet,
+.hs-songbook .sb-tuner-sheet {
+  background: #17161c; border: 1px solid rgba(244, 237, 226, 0.26); border-radius: 26px 26px 0 0;
+  padding: 18px 18px 26px; max-height: 92vh; max-height: 92dvh;
+}
+.hs-songbook .sb-tuner-sheet { border-radius: 26px; padding: 12px 14px 20px; }
+@media (min-width: 600px) { .hs-songbook .sb-sheet { border-radius: 26px; } }
+@media (max-width: 599px) { .hs-songbook .sb-tuner-sheet { border-radius: 0; max-height: 100vh; max-height: 100dvh; } }
+
+.hs-songbook .sb-sheet-top { align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 6px; }
+.hs-songbook .sb-sheet-name {
+  font: 700 26px/1.15 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; font-synthesis: none;
+  letter-spacing: 0.01em; color: #fffaf0;
+}
+.hs-songbook .sb-sheet-top-shape { flex-wrap: nowrap; align-items: flex-start; }
+.hs-songbook .sb-sheet-top-shape .sb-sheet-name { color: #acd6ef; }
+.hs-songbook .sb-sheet-shapeword { color: rgba(244, 237, 226, 0.74); letter-spacing: 0.12em; font-family: "Lexend", system-ui, sans-serif; }
+.hs-songbook .sb-sheet-sub { font-size: 15px; color: rgba(244, 237, 226, 0.74); }
+.hs-songbook .sb-sheet-sounds { font-size: 15px; color: rgba(244, 237, 226, 0.74); }
+.hs-songbook .sb-sheet-sounds b { color: #f4ede2; }
+.hs-songbook .sb-sheet-close {
+  min-height: 44px; padding: 4px 18px; border-radius: 22px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #f4ede2;
+  font: 400 15px/1.2 "Lexend", system-ui, sans-serif;
+}
+.hs-songbook .sb-sheet-note,
+.hs-songbook .sb-ins-hint { font-size: 15px; line-height: 1.5; color: rgba(244, 237, 226, 0.78); }
+.hs-songbook .sb-pos-row { font-size: 15px; color: rgba(244, 237, 226, 0.78); gap: 10px; }
+.hs-songbook .sb-add-list { gap: 10px; }
+.hs-songbook .sb-modal .sb-tool {
+  min-height: 48px; padding: 6px 20px; border-radius: 24px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #f4ede2;
+  font: 400 16px/1.2 "Lexend", system-ui, sans-serif;
+}
+.hs-songbook .sb-load-whole {
+  min-height: 56px; border-radius: 28px;
+  background: rgba(11, 10, 13, 0.8); border: 2px solid #acd6ef; color: #f4ede2;
+  font: 400 18px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.01em;
+}
+.hs-songbook .sb-load-whole:active { background: rgba(172, 214, 239, 0.14); }
+
+/* chord and cut capo cards */
+.hs-songbook .sb-cc-card { border: 1px solid rgba(244, 237, 226, 0.22); border-radius: 20px; background: rgba(244, 237, 226, 0.05); padding: 12px 12px 8px; }
+.hs-songbook .sb-cc-card-top { font-size: 14px; color: rgba(244, 237, 226, 0.74); align-items: center; }
+.hs-songbook .sb-cc-notes { font: 600 15px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.04em; color: #f4ede2; }
+.hs-songbook .sb-cc-no { background: rgba(244, 173, 155, 0.08); border: 1.5px solid rgba(244, 173, 155, 0.6); border-radius: 20px; }
+.hs-songbook .sb-cc-no-head { font: 700 20px/1.2 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; font-synthesis: none; letter-spacing: 0.01em; color: #f4ad9b; }
+.hs-songbook .sb-cc-no-body { font-size: 16px; color: #f4ede2; }
+.hs-songbook .sb-cc-warn,
+.hs-songbook .sb-cc-chartnote { font-size: 14px; line-height: 1.45; color: rgba(244, 237, 226, 0.82); }
+.hs-songbook .sb-cc-warn { background: rgba(244, 237, 226, 0.05); border: 1px solid rgba(244, 237, 226, 0.26); border-radius: 14px; padding: 8px 12px; }
+.hs-songbook .sb-cc-mine { border-color: rgba(172, 214, 239, 0.5); background: rgba(172, 214, 239, 0.06); }
+.hs-songbook .sb-cc-editing { border-color: #acd6ef; background: rgba(172, 214, 239, 0.06); }
+.hs-songbook .sb-cc-chart { border-color: rgba(172, 214, 239, 0.4); background: rgba(172, 214, 239, 0.05); }
+.hs-songbook .sb-cc-badge { font: 400 13px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.1em; color: #acd6ef; }
+.hs-songbook .sb-cc-added { font-size: 14px; color: #acd6ef; }
+.hs-songbook .sb-cc-chartname { font: 600 16px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.02em; color: #acd6ef; }
+.hs-songbook .sb-cc-chartsrc { font-size: 13px; color: rgba(244, 237, 226, 0.7); margin: 2px 0 6px; }
+.hs-songbook .sb-cc-name, .hs-songbook .sb-cc-name-sub, .hs-songbook .sb-cc-name-hint { font-size: 14px; color: rgba(244, 237, 226, 0.74); }
+.hs-songbook .sb-cc-name-main { font: 700 22px/1.2 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; font-synthesis: none; letter-spacing: 0.01em; color: #acd6ef; }
+.hs-songbook .sb-cc-btns { gap: 10px; margin-top: 12px; }
+.hs-songbook .sb-cc-btn {
+  min-height: 48px; padding: 6px 18px; border-radius: 24px;
+  background: rgba(11, 10, 13, 0.8); border: 2px solid #acd6ef; color: #f4ede2;
+  font: 400 16px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.01em;
+}
+.hs-songbook .sb-cc-btn.ghost { background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #f4ede2; }
+.hs-songbook .sb-cc-rowbtns { gap: 8px; }
+.hs-songbook .sb-cc-mini {
+  min-height: 44px; padding: 4px 16px; border-radius: 22px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #f4ede2;
+  font: 400 14px/1.2 "Lexend", system-ui, sans-serif;
+}
+.hs-songbook .sb-cc-mini:hover { color: #f4ede2; border-color: #acd6ef; }
+.hs-songbook .sb-note-chip { border: 1.5px solid rgba(244, 237, 226, 0.26); background: rgba(11, 10, 13, 0.55); border-radius: 16px; min-width: 60px; padding: 8px 12px; }
+.hs-songbook .sb-note-chip b { font: 700 22px/1.2 ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; font-synthesis: none; letter-spacing: 0; color: #f4ede2; }
+.hs-songbook .sb-note-chip span { font-size: 13px; color: rgba(244, 237, 226, 0.74); }
+.hs-songbook .sb-note-chip.root { border-color: #acd6ef; background: rgba(172, 214, 239, 0.1); }
+.hs-songbook .sb-note-chip.root b { color: #acd6ef; }
+.hs-songbook .sb-note-chip.bass { border-color: rgba(244, 237, 226, 0.6); }
+.hs-songbook .sb-note-chip.bass b { color: #f4ede2; }
+
+/* bass line */
+.hs-songbook .sb-bl-where { font-size: 15px; color: rgba(244, 237, 226, 0.8); background: rgba(244, 237, 226, 0.05); border: 1px solid rgba(244, 237, 226, 0.22); border-radius: 16px; padding: 10px 14px; }
+.hs-songbook .sb-bl-where b { color: #fffaf0; }
+.hs-songbook .sb-bl-strip { gap: 8px; }
+.hs-songbook .sb-bl-step {
+  min-width: 44px; min-height: 44px; padding: 4px 10px; border-radius: 22px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.34); color: #f4ede2;
+  font: 400 16px/1 "Lexend", system-ui, sans-serif;
+}
+.hs-songbook .sb-bl-step.on { background: #acd6ef; border-color: #acd6ef; color: #0b0a0d; font-weight: 600; }
+.hs-songbook .sb-bl-controls { gap: 12px; margin-top: 12px; }
+.hs-songbook .sb-bl-btn {
+  min-height: 48px; padding: 6px 20px; border-radius: 24px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #f4ede2;
+  font: 400 16px/1.2 "Lexend", system-ui, sans-serif;
+}
+.hs-songbook .sb-bl-btn.primary { background: rgba(11, 10, 13, 0.8); border: 2px solid #acd6ef; color: #f4ede2; font-weight: 400; }
+.hs-songbook .sb-bl-count { font: 400 15px/1.2 "Lexend", system-ui, sans-serif; color: rgba(244, 237, 226, 0.74); }
+
+/* the tuner opened over a chart: its colours already follow the sheet; these
+   are the two things that do not */
+.hs-songbook .sb-tuner-sheet .tn-back {
+  min-height: 44px; padding: 4px 16px; border-radius: 22px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #f4ede2;
+  font: 400 15px/1.2 "Lexend", system-ui, sans-serif;
+}
+.hs-songbook .sb-tuner-sheet .tn-tapwake {
+  min-height: 48px; border-radius: 24px; padding: 10px 18px;
+  background: rgba(11, 10, 13, 0.8); border: 2px solid #acd6ef; color: #f4ede2;
+  font: 400 16px/1.3 "Lexend", system-ui, sans-serif;
+}
+
+/* drawings in the dialogs: gold becomes the pale blue, green and red become
+   the family's warm white and coral */
+.hs-songbook .sb-modal svg text { font-family: "Lexend", system-ui, sans-serif; }
+.hs-songbook .sb-modal svg [fill="#f0c040"], .hs-songbook .sb-modal svg [fill="#c9a24a"] { fill: #acd6ef; }
+.hs-songbook .sb-modal svg [stroke="#f0c040"] { stroke: #acd6ef; }
+.hs-songbook .sb-modal svg [stroke="#fff3cf"] { stroke: #e9f5fc; }
+.hs-songbook .sb-modal svg [fill="#1a1208"] { fill: #0b0a0d; }
+.hs-songbook .sb-modal svg [stroke="#1a1208"] { stroke: #0b0a0d; }
+.hs-songbook .sb-modal svg [fill="#81c784"] { fill: #f4ede2; }
+.hs-songbook .sb-modal svg [stroke="#81c784"] { stroke: #f4ede2; }
+.hs-songbook .sb-modal svg [fill="#ef5350"] { fill: #f4ad9b; }
+.hs-songbook .sb-modal svg [fill="#8888aa"] { fill: rgba(244, 237, 226, 0.74); }
+
+/* =====================================================================
+   4. SMALL SCREENS AND REDUCED MOTION
+   ===================================================================== */
+@media (max-width: 900px), (max-height: 480px) {
+  .hs-songbook .sb-sheet-name { font-size: 22px; }
+  .hs-songbook .sb-sheet, .hs-songbook .sb-tuner-sheet { padding: 14px 14px 20px; }
+}
+@media (max-width: 480px) {
+  .hs-songbook .sb-item { padding: 10px 12px; gap: 8px; }
+  .hs-songbook .sb-row-edit { gap: 4px; }
+  .hs-songbook .sb-move, .hs-songbook .sb-key-btn { min-width: 44px; min-height: 44px; }
+  .hs-songbook .sb-key-btn { padding: 4px 8px; }
+  .hs-songbook .sb-num { min-width: 20px; }
+  .hs-songbook .sb-item-title { font-size: 17px; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-songbook .sb-wrap *, .hs-songbook .sb-wrap *::before, .hs-songbook .sb-wrap *::after,
+  .hs-songbook .sb-modal *, .hs-songbook .sb-modal *::before, .hs-songbook .sb-modal *::after {
+    animation: none !important; transition: none !important;
+  }
+}

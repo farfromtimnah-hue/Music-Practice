@@ -368,12 +368,12 @@ export default function OpenVoicingsStudio({ onBack }) {
 const OV_STYLE = `
 .ov-screen{display:flex;flex-direction:column;padding:14px 14px 40px;gap:14px;min-height:100vh;}
 .ov-header{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-.ov-title{font-family:'Oswald',sans-serif;font-size:18px;font-weight:700;color:var(--teacher);letter-spacing:1px;}
+.ov-title{font-family:var(--display,'Oswald',sans-serif);font-size:18px;font-weight:700;color:var(--teacher);letter-spacing:1px;}
 .ov-tune-note{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:right;}
 .ov-back{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;font-family:'Source Sans 3',sans-serif;padding:0;}
 .ov-intro{font-size:12px;color:var(--muted);line-height:1.5;background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.25);border-radius:10px;padding:9px 11px;}
 .ov-modebar{display:flex;gap:6px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:4px;}
-.ov-modebtn{flex:1;padding:9px 4px;border:none;border-radius:9px;background:transparent;color:var(--muted);font-family:'Oswald',sans-serif;font-size:12px;font-weight:600;letter-spacing:.5px;cursor:pointer;transition:all .15s;}
+.ov-modebtn{flex:1;padding:9px 4px;border:none;border-radius:9px;background:transparent;color:var(--muted);font-family:var(--display,'Oswald',sans-serif);font-size:12px;font-weight:600;letter-spacing:.5px;cursor:pointer;transition:all .15s;}
 .ov-modebtn.on{background:rgba(192,132,252,.16);color:var(--teacher);}
 .ov-mode{display:flex;flex-direction:column;gap:12px;}
 .ov-sub{font-size:12px;color:var(--muted);line-height:1.4;}
@@ -385,23 +385,23 @@ const OV_STYLE = `
 .ov-field select{padding:9px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-family:'Source Sans 3',sans-serif;}
 .ov-field select:focus{outline:none;border-color:var(--teacher);}
 .ov-vsel{display:flex;gap:6px;}
-.ov-vbtn{flex:1;padding:8px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);font-family:'Oswald',sans-serif;font-size:12px;font-weight:600;cursor:pointer;}
+.ov-vbtn{flex:1;padding:8px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);font-family:var(--display,'Oswald',sans-serif);font-size:12px;font-weight:600;cursor:pointer;}
 .ov-vbtn.on{border-color:var(--teacher);color:var(--teacher);background:rgba(192,132,252,.1);}
 .ov-voicing{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;}
-.ov-chordname{font-family:'Oswald',sans-serif;font-size:26px;font-weight:700;color:var(--gold);letter-spacing:1px;text-align:center;}
+.ov-chordname{font-family:var(--display,'Oswald',sans-serif);font-size:26px;font-weight:700;color:var(--gold);letter-spacing:1px;text-align:center;}
 .ov-notes{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;}
 .ov-notes-lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
-.ov-notes-val{font-family:'Oswald',sans-serif;font-size:16px;color:var(--text);letter-spacing:1px;}
+.ov-notes-val{font-family:var(--display,'Oswald',sans-serif);font-size:16px;color:var(--text);letter-spacing:1px;}
 .ov-ringcount{font-size:12px;color:#81c784;}
 .ov-ringcount b{color:var(--text);}
 .ov-empty{font-size:13px;color:var(--muted);text-align:center;padding:22px 14px;background:var(--surface);border:1.5px dashed var(--border);border-radius:12px;line-height:1.5;display:flex;flex-direction:column;gap:8px;}
-.ov-empty-chord{font-family:'Oswald',sans-serif;font-size:24px;font-weight:700;color:var(--text);letter-spacing:1px;}
+.ov-empty-chord{font-family:var(--display,'Oswald',sans-serif);font-size:24px;font-weight:700;color:var(--text);letter-spacing:1px;}
 .ov-row-between{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.ov-mini-btn{padding:8px 12px;border-radius:9px;border:1.5px solid var(--teacher);background:rgba(192,132,252,.08);color:var(--teacher);font-family:'Oswald',sans-serif;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.ov-mini-btn{padding:8px 12px;border-radius:9px;border:1.5px solid var(--teacher);background:rgba(192,132,252,.08);color:var(--teacher);font-family:var(--display,'Oswald',sans-serif);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
 .ov-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
 .ov-cell{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:8px 6px 6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:border-color .15s;}
 .ov-cell:active{border-color:var(--teacher);}
 .ov-cell.muted{opacity:.45;cursor:default;}
-.ov-cell-name{font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;color:var(--text);text-align:center;}
+.ov-cell-name{font-family:var(--display,'Oswald',sans-serif);font-size:14px;font-weight:600;color:var(--text);text-align:center;}
 .ov-cell-tag{font-size:11px;color:var(--muted);text-align:center;padding:16px 0;font-style:italic;letter-spacing:.5px;}
 `;

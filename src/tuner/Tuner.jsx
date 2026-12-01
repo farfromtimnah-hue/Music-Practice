@@ -76,6 +76,13 @@ export default function Tuner({ instrument = "guitar", isTeacher = false, onBack
   // can resolve AFTER unmount; without this flag that stream has no owner and
   // the mic stays live until a page refresh.
   const deadRef = useRef(false);
+  // One microphone at a time. runRef names the start that is current, so an
+  // older start that finishes late knows it has been replaced and lets go.
+  // pendingRef holds every start still under way, so leaving (or switching
+  // mode) can cut each one short instead of waiting for it.
+  const runRef = useRef(0);
+  const pendingRef = useRef(new Set());
+  const firstModeRef = useRef(true);
   const rafRef = useRef(0);
   const lastGoodRef = useRef(0);
   const cycleRef = useRef(null);
@@ -142,10 +149,28 @@ export default function Tuner({ instrument = "guitar", isTeacher = false, onBack
   }, []);
 
   /* ---------------- start / stop the mic ---------------------------- */
+  // Let go of the microphone completely: the running capture and every start
+  // still under way. Emptying a start's ladder ends its walk after the rung it
+  // is on, and that start then stops itself when it sees it was replaced.
+  const releaseMic = useCallback(() => {
+    runRef.current += 1;
+    pendingRef.current.forEach((job) => { job.ladder.length = 0; job.audio.stop(); });
+    if (audioRef.current) { audioRef.current.stop(); audioRef.current = null; }
+  }, []);
+
   const startAudio = useCallback(async () => {
+    // Never two captures at once: anything running or starting is released first.
+    cancelAnimationFrame(rafRef.current);
+    releaseMic();
+    const run = runRef.current;
+    const replaced = () => deadRef.current || run !== runRef.current;
     setStatus("starting");
     setErrorReason(null);
     const audio = new TunerAudio();
+    // A copy, so releaseMic can cut this walk short without touching the shared list.
+    const ladder = [...(micMode === "continuous" ? CONSTRAINTS_CONTINUOUS : CONSTRAINTS_PAUSE)];
+    const job = { audio, ladder };
+    pendingRef.current.add(job);
     setCapture(null);
     try {
       // THE ONE DIFFERENCE BETWEEN THE MODES, part 1: which LADDER we
@@ -155,13 +180,14 @@ export default function Tuner({ instrument = "guitar", isTeacher = false, onBack
       // through the same rungs, because on iOS the preferred rung can
       // hand back a stream that delivers nothing at all.
       await audio.start(
-        micMode === "continuous" ? CONSTRAINTS_CONTINUOUS : CONSTRAINTS_PAUSE,
-        (rung, i, n) => { if (!deadRef.current) setProbing({ label: rung.label, i: i + 1, n }); }
+        ladder,
+        (rung, i, n) => { if (!replaced()) setProbing({ label: rung.label, i: i + 1, n }); }
       );
-      // The user may have hit Back while getUserMedia was still resolving.
-      // Nothing owns this stream now, so release it here or the mic light
-      // stays on until the page is refreshed.
-      if (deadRef.current) { audio.stop(); return; }
+      pendingRef.current.delete(job);
+      // The user may have hit Back, or switched mode, while getUserMedia was
+      // still resolving. Nothing owns this stream now, so release it here or
+      // the mic light stays on until the page is refreshed.
+      if (replaced()) { audio.stop(); return; }
       audioRef.current = audio;
       setProbing(null);
       setCapture({ chosen: audio.chosen, attempts: audio.attempts, probeSkipped: audio.probeSkipped });
@@ -169,24 +195,25 @@ export default function Tuner({ instrument = "guitar", isTeacher = false, onBack
       setStatus("running");
       rafRef.current = requestAnimationFrame(loop);
     } catch (err) {
+      pendingRef.current.delete(job);
       audio.stop();
-      if (deadRef.current) return;
+      if (replaced()) return;
       setProbing(null);
       setCapture({ chosen: null, attempts: audio.attempts, probeSkipped: audio.probeSkipped });
       setErrorReason(err.reason || "unsupported");
       setStatus("error");
     }
-  }, [micMode, loop]);
+  }, [micMode, loop, releaseMic]);
 
   const stopAudio = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
     if (cycleRef.current) { clearTimeout(cycleRef.current); cycleRef.current = null; }
     if (stopToneRef.current) { stopToneRef.current(); stopToneRef.current = null; }
-    if (audioRef.current) { audioRef.current.stop(); audioRef.current = null; }
+    releaseMic();
     setStatus("idle");
     setReading(null);
     setListening(true);
-  }, []);
+  }, [releaseMic]);
 
   /* iOS only honours AudioContext.resume() inside a real gesture handler,
      and the mount-time start() is not one. Retry on the next genuine tap
@@ -238,6 +265,9 @@ export default function Tuner({ instrument = "guitar", isTeacher = false, onBack
   }, [micMode, stopAudio]);
 
   useEffect(() => {
+    // Not when the tuner first opens: the effect above has already asked for
+    // the microphone, and asking twice left a second capture running.
+    if (firstModeRef.current) { firstModeRef.current = false; return; }
     if (status === "idle" && !audioRef.current) startAudio();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [micMode]);

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harmony sign in, design picture only</title>
+<style>
+  @font-face { font-family: "Lexend"; font-weight: 400; src: url("../../src/theme/fonts/Lexend-400.woff2") format("woff2"); }
+  @font-face { font-family: "Lexend"; font-weight: 600; src: url("../../src/theme/fonts/Lexend-600.woff2") format("woff2"); }
+  :root { --night: #0b0a0d; --ice: #ACD6EF; --text: #F4EDE2; --soft: rgba(244,237,226,.72);
+          --round: ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--night); color: var(--text); font-family: "Lexend", system-ui, sans-serif; }
+  .stage { position: fixed; inset: 0; overflow: hidden; }
+  .view { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 18% 50%; }
+  .panel { position: absolute; right: 4.5vw; top: 50%; transform: translateY(-50%); width: min(400px, 40vw);
+           padding: 30px 28px 24px; border-radius: 30px; background: rgba(11,12,20,.46);
+           -webkit-backdrop-filter: blur(26px) saturate(1.35); backdrop-filter: blur(26px) saturate(1.35);
+           border: 1px solid rgba(255,255,255,.16); }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .brand img { width: 52px; height: 52px; border-radius: 13px; }
+  .brand b { font-family: var(--round); font-size: 21px; letter-spacing: .2px; }
+  h1 { font-family: var(--round); font-size: 30px; line-height: 1.15; }
+  .sub { color: var(--soft); font-size: 15px; margin: 8px 0 22px; }
+  button { font: inherit; color: var(--text); cursor: pointer; width: 100%; border-radius: 999px;
+           border: 1px solid rgba(244,237,226,.34); background: rgba(13,11,15,.68); min-height: 64px; }
+  .who { display: flex; align-items: center; gap: 16px; padding: 0 20px 0 12px; font-size: 19px; font-weight: 600; text-align: left; margin-bottom: 12px; }
+  .mark { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #0d0f16; font-family: var(--round); font-size: 21px; }
+  .quiet { min-height: 48px; font-size: 15px; background: transparent; margin-top: 10px; color: var(--soft); }
+  .main { background: var(--ice); border-color: var(--ice); color: #0d1620; font-weight: 600; font-size: 17px; margin-top: 22px; padding: 0 16px; }
+  .person { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .person .mark { width: 76px; height: 76px; border-radius: 20px; font-size: 38px; }
+  .two { display: none; }
+  body.step2 .one { display: none; }
+  body.step2 .two { display: block; }
+  @media (max-height: 480px) {
+    .panel { width: min(360px, 42vw); padding: 16px 18px 12px; border-radius: 24px; }
+    .brand { margin-bottom: 8px; } .brand img { width: 30px; height: 30px; border-radius: 8px; } .brand b { font-size: 15px; }
+    h1 { font-size: 21px; } .sub { display: none; }
+    .who { min-height: 48px; margin: 10px 0 0; font-size: 17px; } .who .mark { width: 32px; height: 32px; font-size: 17px; border-radius: 9px; }
+    .quiet { min-height: 44px; margin-top: 10px; }
+    .person .mark { width: 48px; height: 48px; font-size: 24px; border-radius: 13px; } .person { gap: 6px; }
+    .main { min-height: 50px; margin-top: 12px; font-size: 15px; }
+  }
+  @media (orientation: portrait) and (max-width: 560px) {
+    .view { height: 52%; object-position: 20% 50%; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+    .panel { left: 16px; right: 16px; width: auto; top: auto; bottom: 28px; transform: none; padding: 24px 20px 18px; }
+    h1 { font-size: 27px; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <img class="view" src="outside.jpg" alt="The glass house over the sea at dusk">
+  <section class="panel">
+    <div class="brand"><img src="../../public/immersive/harmony-icon-180.png" alt=""><b>Harmony and Theory</b></div>
+    <div class="one">
+      <h1>Who is practicing?</h1>
+      <p class="sub">Choose your name to sign in.</p>
+      <button class="who"><span class="mark" style="background:#5cc8ff">B</span>Bernardo</button>
+      <button class="who"><span class="mark" style="background:#ff8a70">H</span>Hadassah</button>
+      <button class="quiet">Teacher: Face ID / Touch ID</button>
+    </div>
+    <div class="two">
+      <div class="person"><span class="mark" style="background:#ff8a70">H</span><h1>Hadassah</h1></div>
+      <button class="main">Sign in with Face ID / Touch ID</button>
+      <button class="quiet">Back</button>
+    </div>
+  </section>
+</main>
+<script>if (location.search.indexOf("step=2") > -1) document.body.classList.add("step2");</script>
+</body>
+</html>

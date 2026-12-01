@@ -1,0 +1,67 @@
+/* Rich Voicings Piano Studio in the dark sheet. The shared look is in
+   studios.css. Two hands, two blues: left hand deep blue, right hand pale blue
+   (the live app's yellow is not used in this preview). */
+
+/* the sentence in the intro names the colours, so it follows the new ones */
+.hs-richvoicings .stu .rv-intro b { font-size: 0; }
+.hs-richvoicings .stu .rv-intro b::after { font-size: 16px; font-weight: 600; }
+.hs-richvoicings .stu .rv-intro b:first-of-type::after { content: " Deep blue = left hand"; color: var(--stu-deep); }
+.hs-richvoicings .stu .rv-intro b:last-of-type::after { content: " pale blue = right hand"; color: var(--stu-blue); }
+
+.hs-richvoicings .stu .rv-blurb { font-size: 15px; line-height: 1.4; color: var(--stu-soft); }
+.hs-richvoicings .stu .rv-keyrow { gap: 10px; }
+.hs-richvoicings .stu .rv-prog-name { font: 600 19px/1.25 "Lexend", system-ui, sans-serif; letter-spacing: 0.01em; color: #fffaf0; flex-wrap: wrap; gap: 4px 10px; }
+.hs-richvoicings .stu .rv-prog-count { font-size: 15px; color: var(--stu-soft); letter-spacing: 0.06em; }
+
+.hs-richvoicings .stu .rv-chips { gap: 8px; }
+.hs-richvoicings .stu .rv-chip {
+  min-width: 76px; min-height: 60px; padding: 8px 8px; gap: 3px; justify-content: center; border-radius: 20px;
+  background: var(--stu-pill); border: 1.5px solid var(--stu-line); transition: none;
+}
+.hs-richvoicings .stu .rv-chip.on { background: rgba(172, 214, 239, 0.16); border: 2px solid var(--stu-blue); }
+.hs-richvoicings .stu .rv-chip-sym { font: 600 18px/1.2 "Lexend", system-ui, sans-serif; color: var(--stu-ink); }
+.hs-richvoicings .stu .rv-chip.on .rv-chip-sym { color: #fffaf0; }
+.hs-richvoicings .stu .rv-chip-num { font-size: 14px; color: var(--stu-soft); }
+.hs-richvoicings .stu .rv-current { font: 700 46px/1.1 var(--stu-round); font-synthesis: none; letter-spacing: 0.01em; color: #fffaf0; margin-top: 0; }
+
+/* the piano: white keys stay white, black keys stay black */
+.hs-richvoicings .stu .rv-kbwrap { background: var(--stu-card); border: 1px solid var(--stu-line); border-radius: 22px; padding: 12px; }
+.hs-richvoicings .stu svg rect[fill="#4fc3f7"] { fill: #5c9fd6; }
+.hs-richvoicings .stu svg rect[fill="#f7f7fb"] { fill: #fbfaf6; }
+.hs-richvoicings .stu svg rect[fill="#16161f"] { fill: #0b0a0d; }
+.hs-richvoicings .stu svg text[font-size="13"] { font-size: 17px; }
+.hs-richvoicings .stu svg text[font-size="10"] { font-size: 13px; }
+
+.hs-richvoicings .stu .rv-handrow { gap: 10px; }
+.hs-richvoicings .stu .rv-hand { background: var(--stu-card); border: 1px solid var(--stu-line); border-radius: 20px; padding: 12px 16px; gap: 4px; min-width: 0; }
+.hs-richvoicings .stu .rv-hand-lbl { font-size: 13px; letter-spacing: 0.1em; font-weight: 600; }
+.hs-richvoicings .stu .rv-hand:first-child .rv-hand-lbl { color: var(--stu-deep) !important; }
+.hs-richvoicings .stu .rv-hand:last-child .rv-hand-lbl { color: var(--stu-blue) !important; }
+.hs-richvoicings .stu .rv-hand-val { font: 600 21px/1.25 "Lexend", system-ui, sans-serif; letter-spacing: 0.04em; color: #fffaf0; }
+.hs-richvoicings .stu .rv-nav { gap: 10px; }
+.hs-richvoicings .stu .rv-navbtn {
+  min-height: 56px; padding: 8px 16px; border-radius: 28px;
+  background: var(--stu-pill); border: 1.5px solid rgba(244, 237, 226, 0.45); color: var(--stu-ink);
+  font: 400 18px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.01em;
+}
+.hs-richvoicings .stu .rv-navbtn:active { border-color: var(--stu-blue); background: var(--stu-pill); }
+
+/* landscape and wide: the choices sit side by side so the piano gets the room */
+@media (min-width: 760px) {
+  .hs-richvoicings .stu .rv-screen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 18px; align-items: center; }
+  .hs-richvoicings .stu .rv-screen > * { grid-column: 1 / -1; }
+  .hs-richvoicings .stu .rv-screen > .rv-intro { grid-column: 1; grid-row: 2 / span 2; align-self: stretch; }
+  .hs-richvoicings .stu .rv-screen > .rv-modebar { grid-column: 2; grid-row: 2; }
+  .hs-richvoicings .stu .rv-screen > .rv-blurb { grid-column: 2; grid-row: 3; }
+  .hs-richvoicings .stu .rv-screen > .rv-keyrow { grid-column: 1; grid-row: 4; }
+  .hs-richvoicings .stu .rv-screen > .rv-row-between { grid-column: 2; grid-row: 4; align-self: end; }
+  .hs-richvoicings .stu .rv-screen > .rv-handrow { grid-column: 1; }
+  .hs-richvoicings .stu .rv-screen > .rv-nav { grid-column: 2; align-self: stretch; }
+}
+@media (max-width: 759px) {
+  .hs-richvoicings .stu .rv-row-between { flex-wrap: wrap; }
+  .hs-richvoicings .stu .rv-kbwrap { padding: 6px; border-radius: 14px; }
+  .hs-richvoicings .stu .rv-current { font-size: 40px; }
+  .hs-richvoicings .stu svg text[font-size="13"] { font-size: 25px; }
+  .hs-richvoicings .stu svg text[font-size="10"] { font-size: 15px; }
+}

@@ -43,7 +43,7 @@ const call = async (method, path, body, { teacher = false } = {}) => {
   try {
     res = await fetch(API_URL + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch (e) {
-    throw new ApiError(0, "Can't reach the server — check the internet connection");
+    throw new ApiError(0, "Can't reach the server. Check the internet connection");
   }
   let data = null;
   try { data = await res.json(); } catch (e) { /* non-JSON */ }

@@ -1,0 +1,227 @@
+/* The real app's own screens: sign in, parent setup, learning style, the lock,
+   View Students, Add Student and the "New version ready" card. One frosted
+   glass look over the softened room. Same family as the menu (opening.css)
+   and the dark sheet (sheet.css): Lexend, rounded headings, dark pills, one
+   pale blue accent. The pictures these follow are in reference/sign-in-design/. */
+
+html, body { margin: 0; height: 100%; background: #0b0a0d; }
+
+.hy-root, .hs-root, .hy-update {
+  --hy-night: #0b0a0d;
+  --hy-ice: #acd6ef;
+  --hy-text: #f4ede2;
+  --hy-soft: rgba(244, 237, 226, 0.8);
+  --hy-coral: #f6b5a4;
+  --hy-line: rgba(244, 237, 226, 0.34);
+  --hy-pill: rgba(13, 11, 15, 0.72);
+  --hy-round: ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif;
+}
+
+/* ---------- the stage: the house outside, and the glass panel ---------- */
+.hy-root {
+  position: fixed; inset: 0; overflow: hidden;
+  background: var(--hy-night); color: var(--hy-text);
+  font: 400 16px/1.4 "Lexend", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent; color-scheme: dark;
+}
+.hy-root *, .hy-root *::before, .hy-root *::after { box-sizing: border-box; }
+.hy-view { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 18% 50%; display: block; }
+/* The room darkens toward the panel, so the words on the glass stay easy to read. */
+.hy-dusk { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(11, 10, 13, 0) 30%, rgba(11, 10, 13, 0.5) 62%, rgba(11, 10, 13, 0.62)); }
+
+.hy-panel {
+  position: absolute; right: max(4.5vw, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%);
+  width: min(400px, 40vw); max-height: calc(100% - 32px);
+  display: flex; flex-direction: column;
+  padding: 30px 28px 24px; border-radius: 30px;
+  background: rgba(11, 12, 20, 0.62);
+  -webkit-backdrop-filter: blur(26px) saturate(1.35); backdrop-filter: blur(26px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.hy-panel.is-tall { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.hy-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; flex: none; }
+.hy-panel.is-tall .hy-brand { margin-bottom: 14px; }
+.hy-brand img { width: 52px; height: 52px; border-radius: 13px; display: block; }
+.hy-brand b { font: 700 21px/1.2 var(--hy-round); font-synthesis: none; letter-spacing: 0.2px; }
+
+.hy-h1 { margin: 0; font: 700 30px/1.15 var(--hy-round); font-synthesis: none; color: var(--hy-text); overflow-wrap: anywhere; }
+.hy-sub { margin: 8px 0 22px; color: var(--hy-soft); font-size: 15px; }
+.hy-note { margin: 10px 0 0; color: var(--hy-soft); font-size: 14px; line-height: 1.55; }
+.hy-lbl { margin: 0 0 8px; color: var(--hy-ice); font-size: 14px; display: block; }
+.hy-err { margin: 10px 0 0; color: var(--hy-coral); font-size: 15px; line-height: 1.4; min-height: 21px; }
+.hy-err:empty { min-height: 0; margin: 0; }
+.hy-status { margin: 10px 0 0; color: var(--hy-soft); font-size: 15px; }
+
+/* ---------- buttons ---------- */
+.hy-btn {
+  appearance: none; -webkit-appearance: none; margin: 10px 0 0; width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; text-decoration: none;
+  min-height: 52px; padding: 6px 16px; border-radius: 999px;
+  border: 1px solid var(--hy-line); background: var(--hy-pill); color: var(--hy-text);
+  font: 400 15px/1.25 "Lexend", system-ui, sans-serif; letter-spacing: 0.01em;
+  cursor: pointer; touch-action: manipulation; transition: transform 120ms ease, border-color 160ms ease;
+}
+.hy-btn:active { transform: scale(0.98); }
+.hy-btn:focus { outline: none; }
+.hy-btn:focus-visible { outline: 2px solid var(--hy-ice); outline-offset: 3px; }
+.hy-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+.hy-btn.is-main { margin-top: 16px; background: var(--hy-ice); border-color: var(--hy-ice); color: #0d1620; font-weight: 600; font-size: 16px; }
+.hy-btn.is-main:focus-visible { outline-color: #fffaf0; }
+.hy-btn.is-quiet { min-height: 48px; background: transparent; color: var(--hy-soft); border-color: rgba(244, 237, 226, 0.26); }
+.hy-btn.is-on { border-color: var(--hy-ice); background: rgba(172, 214, 239, 0.18); }
+.hy-btn.is-auto { width: auto; margin: 0; min-height: 46px; padding: 0 18px; font-size: 14px; flex: none; }
+.hy-btn.is-danger { border-color: var(--hy-coral); color: var(--hy-coral); }
+@media (hover: hover) and (pointer: fine) {
+  .hy-btn:not(.is-main):not(:disabled):hover { border-color: rgba(172, 214, 239, 0.8); }
+}
+
+/* ---------- sign in: the name list ---------- */
+.hy-names { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  margin: 0 -8px; padding: 2px 8px; display: flex; flex-direction: column; gap: 12px; }
+.hy-who {
+  appearance: none; -webkit-appearance: none; margin: 0; width: 100%; flex: none;
+  display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 8px 20px 8px 12px; border-radius: 999px;
+  border: 1px solid var(--hy-line); background: var(--hy-pill); color: var(--hy-text);
+  font: 600 19px/1.2 "Lexend", system-ui, sans-serif; text-align: left;
+  cursor: pointer; touch-action: manipulation; transition: transform 120ms ease, border-color 160ms ease;
+}
+.hy-who > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.hy-who:active { transform: scale(0.98); }
+.hy-who:focus { outline: none; }
+.hy-who:focus-visible { outline: 2px solid var(--hy-ice); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .hy-who:hover { border-color: rgba(172, 214, 239, 0.8); } }
+.hy-mark { width: 42px; height: 42px; border-radius: 12px; flex: none; display: grid; place-items: center;
+  color: #0d0f16; font: 700 21px/1 var(--hy-round); font-synthesis: none; }
+.hy-foot { flex: none; }
+.hy-person { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.hy-person .hy-mark { width: 76px; height: 76px; border-radius: 20px; font-size: 38px; }
+.hy-person + .hy-btn.is-main { margin-top: 22px; }
+
+/* ---------- learning style ---------- */
+.hy-opt {
+  appearance: none; -webkit-appearance: none; margin: 12px 0 0; width: 100%; display: block; text-align: left;
+  min-height: 68px; padding: 12px 20px; border-radius: 22px;
+  border: 1px solid var(--hy-line); background: var(--hy-pill); color: var(--hy-text);
+  font: 400 16px/1.3 "Lexend", system-ui, sans-serif; cursor: pointer; touch-action: manipulation;
+  transition: transform 120ms ease, border-color 160ms ease;
+}
+.hy-opt b { display: block; font: 700 19px/1.2 var(--hy-round); font-synthesis: none; }
+.hy-opt span { display: block; color: var(--hy-soft); font-size: 14px; margin-top: 3px; }
+.hy-opt.is-plain { font-size: 17px; display: flex; align-items: center; }
+.hy-opt.is-on { border-color: var(--hy-ice); background: rgba(172, 214, 239, 0.18); }
+.hy-opt:active { transform: scale(0.98); }
+.hy-opt:focus { outline: none; }
+.hy-opt:focus-visible { outline: 2px solid var(--hy-ice); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .hy-opt:hover { border-color: rgba(172, 214, 239, 0.8); } }
+.hy-pips { display: flex; gap: 6px; margin: 0 0 14px; }
+.hy-pip { flex: 1; height: 5px; border-radius: 3px; background: rgba(244, 237, 226, 0.24); }
+.hy-pip.is-on { background: var(--hy-ice); }
+.hy-kicker { margin: 0 0 6px; color: var(--hy-ice); font-size: 14px; letter-spacing: 0.04em; }
+
+/* ---------- fields ---------- */
+.hy-field { margin: 0 0 18px; }
+.hy-input {
+  appearance: none; -webkit-appearance: none; display: block; width: 100%; min-height: 54px; padding: 0 20px; border-radius: 999px;
+  border: 1px solid var(--hy-line); background: var(--hy-pill); color: var(--hy-text);
+  font: 400 17px/1.2 "Lexend", system-ui, sans-serif; -webkit-user-select: text; user-select: text;
+}
+.hy-input::placeholder { color: rgba(244, 237, 226, 0.62); }
+.hy-input:focus { outline: 2px solid var(--hy-ice); outline-offset: 2px; border-color: var(--hy-ice); }
+.hy-code { margin-top: 16px; min-height: 62px; border-radius: 18px; text-align: center; font-size: 30px; letter-spacing: 12px; padding: 0 8px 0 20px; }
+.hy-seg { display: flex; gap: 10px; }
+.hy-seg .hy-btn { margin: 0; flex: 1; min-height: 46px; font-size: 14px; padding: 0 10px; }
+.hy-link { margin: 0; padding: 12px 16px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(13, 11, 15, 0.6);
+  font-size: 14px; line-height: 1.45; word-break: break-all; -webkit-user-select: all; user-select: all; }
+.hy-ok { display: inline-flex; align-items: center; gap: 10px; }
+.hy-tick { width: 1.05em; height: 1.05em; flex: none; }
+
+/* ---------- the lock: a plain black screen ---------- */
+.hy-lock { position: fixed; inset: 0; z-index: 60; margin: 0; padding: 0; border: 0; border-radius: 0; width: 100%; height: 100%;
+  background: #000; cursor: pointer; display: block; -webkit-tap-highlight-color: transparent; }
+.hy-lock:focus { outline: none; }
+.hy-under[inert] { visibility: hidden; }
+.hy-front { position: fixed; inset: 0; z-index: 50; }
+
+/* ---------- View Students and Add Student, inside the dark sheet ---------- */
+.hy-wrap { max-width: 860px; margin: 0 auto; padding: 6px 0 20px; }
+.hy-head-btn { flex: none; }
+.hy-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; margin: 0 0 12px; padding: 14px 16px; border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(13, 11, 15, 0.6); }
+.hy-row-who { flex: 1 1 200px; min-width: 0; }
+.hy-row-who b { display: block; font: 600 19px/1.25 "Lexend", system-ui, sans-serif; overflow-wrap: anywhere; }
+.hy-row-who span { display: block; color: var(--hy-soft); font-size: 14px; overflow-wrap: anywhere; }
+.hy-row-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.hs-root .hy-note { font-size: 14px; }
+.hy-sect { margin: 26px 0 0; }
+
+/* ---------- "New version ready" ---------- */
+.hy-update {
+  position: fixed; z-index: 80; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px; max-width: calc(100% - 24px);
+  padding: 8px 8px 8px 20px; border-radius: 999px;
+  background: rgba(11, 12, 20, 0.72); color: var(--hy-text);
+  -webkit-backdrop-filter: blur(26px) saturate(1.35); backdrop-filter: blur(26px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font: 400 15px/1.3 "Lexend", system-ui, sans-serif;
+  animation: hy-rise 260ms ease both;
+}
+.hy-update * { box-sizing: border-box; }
+.hy-update p { margin: 0; white-space: nowrap; }
+.hy-update .hy-btn { margin: 0; width: auto; min-height: 44px; padding: 0 20px; font-size: 15px; }
+@keyframes hy-rise { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- a phone on its side ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hy-panel { width: min(360px, 44vw); padding: 14px 18px 12px; border-radius: 24px; max-height: calc(100% - 16px); }
+  .hy-brand { margin-bottom: 8px; gap: 10px; }
+  .hy-panel.is-tall .hy-brand { margin-bottom: 6px; }
+  .hy-brand img { width: 30px; height: 30px; border-radius: 8px; }
+  .hy-brand b { font-size: 15px; }
+  .hy-h1 { font-size: 21px; }
+  .hy-sub { display: none; }
+  .hy-names { margin-top: 10px; gap: 8px; }
+  .hy-who { min-height: 48px; font-size: 17px; padding: 4px 16px 4px 8px; gap: 12px; }
+  .hy-who .hy-mark { width: 32px; height: 32px; font-size: 17px; border-radius: 9px; }
+  .hy-btn { min-height: 46px; margin-top: 8px; }
+  .hy-btn.is-quiet { min-height: 44px; }
+  .hy-btn.is-main { min-height: 50px; margin-top: 10px; font-size: 15px; }
+  .hy-person { flex-direction: row; justify-content: center; gap: 12px; }
+  .hy-person .hy-mark { width: 48px; height: 48px; font-size: 24px; border-radius: 13px; }
+  .hy-person + .hy-btn.is-main { margin-top: 12px; }
+  .hy-note { font-size: 13px; line-height: 1.45; margin-top: 6px; }
+  .hy-opt { min-height: 48px; padding: 6px 16px; margin-top: 8px; border-radius: 18px; }
+  .hy-opt b { font-size: 16px; }
+  .hy-opt span { font-size: 13px; margin-top: 1px; }
+  .hy-code { min-height: 50px; margin-top: 10px; font-size: 24px; }
+  .hy-err { margin-top: 6px; font-size: 14px; }
+  .hy-update { bottom: 8px; }
+}
+/* A wide panel for the learning style choices when the screen is short, so
+   the four choices sit two by two and nothing needs scrolling. */
+@media (max-height: 480px) and (orientation: landscape) and (min-width: 700px) {
+  .hy-panel.is-wide { width: min(560px, 68vw); }
+  .hy-panel.is-wide .hy-note { display: none; }
+  .hy-panel.is-wide .hy-btn.is-quiet { margin-top: 6px; }
+  .hy-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+}
+
+/* ---------- a phone held upright ---------- */
+@media (orientation: portrait) and (max-width: 560px) {
+  .hy-view { height: 52%; object-position: 20% 50%;
+    -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+  .hy-root.is-tall .hy-view { height: 34%; }
+  .hy-dusk { display: none; }
+  .hy-panel { left: 16px; right: 16px; width: auto; top: auto; bottom: max(28px, env(safe-area-inset-bottom, 0px)); transform: none;
+    padding: 24px 20px 18px; max-height: calc(100% - 44px); }
+  .hy-panel.is-tall { bottom: max(16px, env(safe-area-inset-bottom, 0px)); padding: 20px 18px 16px; }
+  .hy-h1 { font-size: 27px; }
+  .hy-row-acts { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hy-btn, .hy-who, .hy-opt { transition: none; }
+  .hy-btn:active, .hy-who:active, .hy-opt:active { transform: none; }
+  .hy-update { animation: hy-fade 200ms ease both; }
+}
+@keyframes hy-fade { from { opacity: 0; } to { opacity: 1; } }

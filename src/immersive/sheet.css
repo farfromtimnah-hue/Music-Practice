@@ -1,0 +1,144 @@
+/* The dark sheet for dense tools, and the small kit its screens share.
+   Same family as the menu, the glass circle and the question games: Lexend,
+   rounded headings, dark pills, one pale blue accent, coral for "not right". */
+
+.hs-root {
+  --hx-blue: #acd6ef;
+  --hx-coral: #f4ad9b;
+  --hx-ink: #f4ede2;
+  --hx-soft: rgba(244, 237, 226, 0.78);
+  --hx-line: rgba(244, 237, 226, 0.22);
+  --hx-night: #0b0a0d;
+  --hx-card: rgba(244, 237, 226, 0.06);
+  --hx-round: ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif;
+
+  /* The names the app's own modules use, pointed at the preview colours. */
+  --bg: #0b0a0d; --surface: #17161c; --surface2: #22212a; --border: #3b3a44;
+  --gold: #acd6ef; --teacher: #acd6ef; --major: #acd6ef; --sharp: #acd6ef; --green: #acd6ef;
+  --flat: #f4ad9b; --dim: #f4ad9b; --minor: #cfc9ee;
+  --text: #f4ede2; --muted: rgba(244, 237, 226, 0.74); --radius: 18px;
+  --display: ui-rounded, "Arial Rounded MT Bold", "Lexend", system-ui, sans-serif;
+  --body: "Lexend", system-ui, sans-serif;
+
+  position: absolute; inset: 0; overflow: hidden;
+  color: var(--hx-ink);
+  font: 400 17px/1.45 "Lexend", system-ui, sans-serif;
+  color-scheme: dark;
+}
+.hs-root *, .hs-root *::before, .hs-root *::after { box-sizing: border-box; }
+.hs-root input, .hs-root textarea, .hs-root select { -webkit-user-select: text; user-select: text; }
+
+.hs-room {
+  position: absolute; left: -48px; top: -48px; width: calc(100% + 96px); height: calc(100% + 96px);
+  object-fit: cover; display: block; pointer-events: none;
+  filter: blur(22px) saturate(1.25) brightness(0.5);
+}
+.hs-shade { position: absolute; inset: 0; background: rgba(11, 10, 13, 0.66); pointer-events: none; }
+
+.hs-body {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+.hs-head {
+  position: sticky; top: 0; z-index: 20; flex: none;
+  display: flex; align-items: center; gap: 12px; min-height: 60px;
+  padding: 8px max(8px, env(safe-area-inset-right)) 8px max(18px, env(safe-area-inset-left));
+  background: linear-gradient(rgba(11, 10, 13, 0.94), rgba(11, 10, 13, 0.8) 72%, rgba(11, 10, 13, 0));
+}
+.hs-title {
+  flex: 1; min-width: 0; margin: 0;
+  font: 700 24px/1.2 var(--hx-round); font-synthesis: none; letter-spacing: 0.01em; color: #fffaf0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hs-back { flex: none; font-size: 14px; }
+.hs-main {
+  flex: 1; width: 100%; max-width: 1080px; margin: 0 auto;
+  padding: 6px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left));
+  animation: cg-fade 240ms ease; /* no "both": a lasting animation would trap a tool's own dialogs under the header */
+}
+.hs-root.is-wide .hs-main { max-width: none; }
+
+/* ---------- the shared kit ---------- */
+.hx-col { display: flex; flex-direction: column; gap: 16px; }
+.hx-center { align-items: center; text-align: center; }
+.hx-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.hx-row.is-center { justify-content: center; }
+.hx-h { margin: 0; font: 700 34px/1.15 var(--hx-round); font-synthesis: none; color: #fffaf0; text-wrap: balance; }
+.hx-h.is-big { font-size: 56px; }
+.hx-h.is-huge { font-size: 96px; line-height: 1; }
+.hx-label { font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hx-blue); }
+.hx-text { margin: 0; font-size: 18px; line-height: 1.45; color: var(--hx-ink); text-wrap: balance; }
+.hx-quiet { margin: 0; font-size: 16px; line-height: 1.45; color: var(--hx-soft); }
+.hx-card {
+  border-radius: 22px; padding: 18px; background: var(--hx-card);
+  border: 1px solid var(--hx-line);
+}
+
+.hx-btn {
+  appearance: none; -webkit-appearance: none; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 54px; padding: 8px 26px; border-radius: 27px;
+  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: var(--hx-ink);
+  font: 400 18px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.01em; text-align: center;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform 110ms ease;
+}
+.hx-btn.is-main { border: 2px solid var(--hx-blue); }
+.hx-btn.is-wide { width: 100%; }
+.hx-btn:active { transform: scale(0.97); }
+.hx-btn:focus { outline: none; }
+.hx-btn:focus-visible { outline: 3px solid var(--hx-blue); outline-offset: 3px; }
+.hx-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+.hx-btn.is-right { border: 3px solid var(--hx-blue); opacity: 1; }
+.hx-btn.is-wrong { border: 3px solid var(--hx-coral); opacity: 1; }
+.hx-btn-sub { display: block; font-size: 15px; color: var(--hx-soft); margin-top: 3px; }
+.hx-btn.is-stack { flex-direction: column; gap: 0; border-radius: 26px; padding: 12px 22px; min-height: 72px; }
+
+.hx-feedback { font-size: 20px; font-weight: 600; line-height: 1.3; display: inline-flex; align-items: center; gap: 0.4em; }
+.hx-feedback.is-right { color: var(--hx-blue); }
+.hx-feedback.is-wrong { color: var(--hx-coral); }
+.hx-icon { width: 1.05em; height: 1.05em; flex: none; }
+
+.hx-dots { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.hx-dot { width: 11px; height: 11px; border-radius: 50%; background: rgba(255, 255, 255, 0.26); }
+.hx-dot.is-cur { background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.26); }
+.hx-dot.is-ok { background: var(--hx-blue); }
+.hx-dot.is-no { background: transparent; box-shadow: inset 0 0 0 2.5px var(--hx-coral); }
+.hx-dot.is-skip { background: transparent; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6); }
+
+.hx-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hx-chip {
+  min-height: 40px; padding: 4px 16px; border-radius: 20px; display: inline-flex; align-items: center;
+  background: rgba(11, 10, 13, 0.55); border: 1.5px solid var(--hx-line); color: var(--hx-ink); font-size: 17px;
+}
+.hx-chip.is-ok { border-color: var(--hx-blue); color: var(--hx-blue); }
+.hx-chip.is-no { border-color: var(--hx-coral); color: var(--hx-coral); }
+
+/* ---------- the app's two plain button names, for imported modules ---------- */
+.hs-root .primary-btn, .hs-root .ghost-btn {
+  appearance: none; -webkit-appearance: none;
+  min-height: 54px; padding: 8px 22px; border-radius: 27px; width: 100%;
+  background: rgba(11, 10, 13, 0.8); color: var(--hx-ink);
+  font: 400 18px/1.2 "Lexend", system-ui, sans-serif; letter-spacing: 0.01em; text-transform: none;
+  cursor: pointer; touch-action: manipulation; transition: transform 110ms ease;
+}
+.hs-root .primary-btn { border: 2px solid var(--hx-blue); }
+.hs-root .ghost-btn { border: 1.5px solid rgba(244, 237, 226, 0.45); }
+.hs-root .primary-btn:active, .hs-root .ghost-btn:active { transform: scale(0.97); opacity: 1; }
+.hs-root .primary-btn:focus-visible, .hs-root .ghost-btn:focus-visible { outline: 3px solid var(--hx-blue); outline-offset: 3px; }
+.hs-root .shell { max-width: none; min-height: 0; margin: 0; }
+
+@media (max-width: 900px), (max-height: 480px) {
+  .hs-head { min-height: 52px; padding-top: 4px; padding-bottom: 4px; }
+  .hs-title { font-size: 20px; }
+  .hx-h { font-size: 28px; }
+  .hx-h.is-big { font-size: 44px; }
+  .hx-h.is-huge { font-size: 72px; }
+}
+@media (max-width: 520px) {
+  .hs-title { white-space: normal; font-size: 18px; line-height: 1.15; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hx-btn, .hs-root .primary-btn, .hs-root .ghost-btn { transition: none; }
+  .hx-btn:active, .hs-root .primary-btn:active, .hs-root .ghost-btn:active { transform: none; }
+}
