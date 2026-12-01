@@ -1,0 +1,4 @@
+# Cloudflare Pages reads this file. Videos must be cacheable so the edge can answer
+# byte range requests with 206, which iPhone Safari needs before it will play them.
+/immersive/*.mp4
+  Cache-Control: public, max-age=86400
