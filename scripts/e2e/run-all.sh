@@ -29,7 +29,7 @@ node scripts/e2e/serve.mjs "$OUT/dist-e2e" 4181 > "$OUT/serve.log" 2>&1 & APPSRV
 node scripts/e2e/serve.mjs "$OUT/old-src/dist" 4186 > "$OUT/serve-old.log" 2>&1 & OLDSRV=$!
 sleep 2
 export SHOTS="$OUT/shots"
-for t in flow lock menu-fit film-fallback activities circle-games students names shots; do run "e2e-$t" node "scripts/e2e/$t.mjs"; done
+for t in flow lock menu-fit film-fallback activities circle-games hand-tap students names shots; do run "e2e-$t" node "scripts/e2e/$t.mjs"; done
 run e2e-chart-parity env OLD_URL=http://localhost:4186/Music-Practice/ node scripts/e2e/chart-parity.mjs
 run e2e-sw-update env OLD_DIST="$OUT/old-src/dist" NEW_DIST="$OUT/dist-e2e" node scripts/e2e/sw-update.mjs
 run e2e-tuner-mic node scripts/e2e/tuner-mic.mjs

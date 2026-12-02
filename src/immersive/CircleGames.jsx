@@ -90,7 +90,6 @@ function useHand({ mode, startKey, onSolved }) {
   const offset = mode === "sharp" ? 0 : 1; // flat mode skips the thumb
   const [placed, setPlaced] = useState([startKey]);
   const [tries, setTries] = useState(0);
-  const [sel, setSel] = useState(null);
   const [msg, setMsg] = useState("");
   const [bad, setBad] = useState(-1);
   const [drag, setDrag] = useState(null);
@@ -100,53 +99,48 @@ function useHand({ mode, startKey, onSolved }) {
   const solved = placed.length >= n;
   const glow = !solved && tries >= 2 ? letters[nextIdx] : null;
 
-  const place = (letter, fi) => {
+  // A letter always goes to the glowing finger: there is only ever one.
+  const place = (letter) => {
     if (solved) return;
-    if (fi !== nextIdx) { setMsg("Use the glowing finger."); setSel(null); return; }
-    if (letter === letters[fi]) {
+    if (letter === letters[nextIdx]) {
       const np = [...placed, letter];
-      setPlaced(np); setTries(0); setSel(null); setMsg("");
+      setPlaced(np); setTries(0); setMsg("");
       if (np.length >= n) onSolved && onSolved(letter);
     } else {
-      setTries((t) => t + 1); setSel(null); setMsg("Try again");
-      setBad(fi); setTimeout(() => setBad(-1), 320);
+      setTries((t) => t + 1); setMsg("Try again");
+      setBad(nextIdx); setTimeout(() => setBad(-1), 320);
     }
   };
-  const fingerFromPoint = (x, y) => {
-    const el = document.elementFromPoint(x, y);
-    const g = el && el.closest && el.closest("[data-finger]");
-    return g ? Number(g.getAttribute("data-finger")) - offset : null;
-  };
   const down = (e, letter) => {
-    if (solved) return;
+    if (solved || e.button > 0) return;
     e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = { letter, sx: e.clientX, sy: e.clientY, moved: false };
+    setDrag(null);
   };
   const move = (e) => {
     const d = dragRef.current;
     if (!d) return;
-    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 8) d.moved = true;
+    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 24) d.moved = true;
     if (d.moved) setDrag({ letter: d.letter, x: e.clientX, y: e.clientY });
   };
+  // A tap places the letter. A drag places it when let go anywhere on the
+  // panel with the hand (no aiming at the finger) or back on its own button.
+  // Let go anywhere else, it is simply put back.
   const up = (e) => {
     const d = dragRef.current;
     dragRef.current = null;
     setDrag(null);
     if (!d) return;
-    if (!d.moved) { setSel((s) => (s === d.letter ? null : d.letter)); setMsg(""); return; }
-    const fi = fingerFromPoint(e.clientX, e.clientY);
-    if (fi === null || fi < 0) { setMsg("Drop it on a finger."); return; }
-    place(d.letter, fi);
+    if (!d.moved) { place(d.letter); return; }
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (el && el.closest && (el.closest(".qz-panel") || el.closest(".gm-letter") === e.currentTarget)) place(d.letter);
+    else setMsg("");
   };
   const cancel = () => { dragRef.current = null; setDrag(null); };
-  const tapFinger = (fi) => {
-    if (solved) return;
-    if (sel) place(sel, fi);
-    else setMsg(fi === nextIdx ? "Tap a letter first." : "Use the glowing finger.");
-  };
-  const keySelect = (l) => setSel((s) => (s === l ? null : l));
+  const tapFinger = () => { if (!solved) setMsg("Tap a letter."); };
+  const keySelect = (l) => place(l);
 
-  return { letters, n, offset, placed, sel, msg, bad, drag, nextIdx, solved, glow, down, move, up, cancel, tapFinger, keySelect };
+  return { letters, n, offset, placed, msg, bad, drag, nextIdx, solved, glow, down, move, up, cancel, tapFinger, keySelect };
 }
 
 function HandDrawing({ h, mode, startKey }) {
@@ -199,15 +193,16 @@ function HandDrawing({ h, mode, startKey }) {
 }
 
 // The seven notes, four on one side and three on the other, like every answer
-// in the question games. Drag one onto the glowing finger, or tap it and then
-// tap the finger.
+// in the question games. Tap one to put it on the glowing finger, or drag it
+// anywhere onto the hand.
 function LetterTiles({ h, startKey }) {
   const places = pillPlaces(LETTERS.length);
   return handButtons(startKey).map((l, i) => (
     <Tile key={l} x={places[i].side === "left" ? 150 : 1250} y={places[i].y}
-      cls={"gm-letter" + (h.glow === l ? " is-hint" : "")} state={h.sel === l ? "selected" : ""}
-      label={said(l)} aria-pressed={h.sel === l}
+      cls={"gm-letter" + (h.glow === l ? " is-hint" : "")}
+      label={said(l)}
       onPointerDown={(e) => h.down(e, l)} onPointerMove={h.move} onPointerUp={h.up} onPointerCancel={h.cancel}
+      onLostPointerCapture={h.cancel}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.keySelect(l); } }}
     ><Rich text={l} size={46} /></Tile>
   ));
