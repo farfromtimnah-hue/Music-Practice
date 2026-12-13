@@ -69,6 +69,19 @@ const requireTeacher = async (req, env) => {
   throw new HttpError(401, "Teacher sign-in required");
 };
 
+// Proof that the caller is the one whose code was just accepted. Signed over that acceptance time, so a
+// new code, a finished setup or another row makes it useless. Without it (or a teacher) nobody enrolls.
+const enrollProof = (env, s) => hmacHex(env, `enroll.${s.id}.${s.verified_at}`);
+const mayEnroll = async (env, s, b, teacher) => {
+  if (!s.verified_at || Date.now() - Date.parse(s.verified_at) > ENROLL_WINDOW_MS) return false;
+  if (teacher) return true;
+  return typeof b.enroll_token === "string" && safeEqual(b.enroll_token, await enrollProof(env, s));
+};
+const isTeacher = async (req, env) => {
+  try { await requireTeacher(req, env); return true; }
+  catch (e) { if (e instanceof HttpError) return false; throw e; }
+};
+
 // WebAuthn binds a passkey to the page's hostname (the RP ID), so it comes from the
 // caller's Origin, never from the body — and only allow-listed origins qualify.
 const rpDomain = (req) => {
@@ -168,25 +181,26 @@ const sendCodeFlow = async (env, s) => {
   return { otp_sent: true };
 };
 
-const verifyFlow = async (env, req, s, b) => {
-  const fresh = s.verified_at && Date.now() - Date.parse(s.verified_at) < ENROLL_WINDOW_MS;
+const verifyFlow = async (env, req, s, b, teacher = false) => {
   if (b.code) {
     if (!s.otp_method_id) throw new HttpError(400, "No code has been sent for this student");
     await client(env).otps.authenticate({ method_id: s.otp_method_id, code: String(b.code).trim() });
+    s = { ...s, verified_at: new Date().toISOString() };
     await env.DB.prepare("UPDATE students SET verified_at = ?, otp_method_id = NULL WHERE id = ?")
-      .bind(new Date().toISOString(), s.id).run();
-  } else if (!fresh) {
+      .bind(s.verified_at, s.id).run();
+  } else if (!(await mayEnroll(env, s, b, teacher))) {
     throw new HttpError(400, "Enter the code from the text message");
   } // else: code accepted moments ago (e.g. the passkey sheet was dismissed) — issue a new challenge
   return {
     verified: true,
+    enroll_token: await enrollProof(env, s),
     student: publicStudent(s),
     public_key_credential_creation_options: await registrationOptions(env, req, s.stytch_user_id),
   };
 };
 
-const passkeyFlow = async (env, s, b) => {
-  if (!s.verified_at || Date.now() - Date.parse(s.verified_at) > ENROLL_WINDOW_MS)
+const passkeyFlow = async (env, s, b, teacher = false) => {
+  if (!(await mayEnroll(env, s, b, teacher)))
     throw new HttpError(403, "Phone not verified (or the setup window expired) — ask the teacher to send a new code");
   if (!b.public_key_credential) throw new HttpError(400, "public_key_credential required");
   const r = await client(env).webauthn.register({
@@ -254,11 +268,18 @@ const routes = [
   }],
 
   // Check the SMS code, then hand back the passkey registration challenge.
-  ["POST", /^\/students\/(\d+)\/verify$/, async (req, env, m) =>
-    verifyFlow(env, req, await getStudent(env, m[1]), await readBody(req))],
+  ["POST", /^\/students\/(\d+)\/verify$/, async (req, env, m) => {
+    const s = await getStudent(env, m[1]);
+    const b = (await readBody(req)) || {};
+    const teacher = await isTeacher(req, env);
+    // Same limit as the invite route. A signed in teacher has a count of their own, so a stranger
+    // using up the guesses cannot lock the teacher out.
+    if (b.code) await rateLimit(env, `verify:${teacher ? "teacher" : "student"}:${s.id}`, 5);
+    return verifyFlow(env, req, s, b, teacher);
+  }],
 
   ["POST", /^\/students\/(\d+)\/passkey$/, async (req, env, m) =>
-    passkeyFlow(env, await getStudent(env, m[1]), await readBody(req))],
+    passkeyFlow(env, await getStudent(env, m[1]), (await readBody(req)) || {}, await isTeacher(req, env))],
 
   // ---- invite links: public, no teacher auth. A token only ever reaches its own row's enrollment. ----
   ["GET", /^\/invite\/([0-9a-f]+)$/, async (req, env, m) => {
@@ -272,14 +293,14 @@ const routes = [
   }],
   ["POST", /^\/invite\/([0-9a-f]+)\/verify$/, async (req, env, m) => {
     const s = await getByInvite(env, m[1]);
-    const b = await readBody(req);
+    const b = (await readBody(req)) || {};
     // Only code guesses count (6 digits must not be brute-forceable); re-issuing a passkey
     // challenge right after an accepted code carries no guess and stays free.
     if (b.code) await rateLimit(env, `verify:${m[1]}`, 5);
     return verifyFlow(env, req, s, b);
   }],
   ["POST", /^\/invite\/([0-9a-f]+)\/passkey$/, async (req, env, m) =>
-    passkeyFlow(env, await getByInvite(env, m[1]), await readBody(req))],
+    passkeyFlow(env, await getByInvite(env, m[1]), (await readBody(req)) || {})],
 
   ["POST", /^\/auth\/passkey\/start$/, async (req, env) => {
     const b = await readBody(req);

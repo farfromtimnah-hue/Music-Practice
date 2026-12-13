@@ -107,10 +107,20 @@ const friendlyWebAuthnError = (e) => {
   return (e && e.message) || "Passkey failed";
 };
 
+// The server hands back a proof when it accepts the code. A retry and the passkey step must send it
+// back. Kept in memory only, per row. It goes in the body, so an older server simply ignores it.
+const proofs = new Map();
+const verifyAt = (path, code, opts) =>
+  call("POST", `${path}/verify`, code ? { code } : { enroll_token: proofs.get(path) }, opts).then((d) => {
+    proofs.set(path, d.enroll_token);
+    return d.public_key_credential_creation_options;
+  });
+const registerAt = async (path, options, opts) =>
+  call("POST", `${path}/passkey`, { public_key_credential: JSON.stringify(await createCredential(options)), enroll_token: proofs.get(path) }, opts);
+
 // ---- enrollment (teacher-initiated, on the student's own iPad) ----
 /** Check the SMS code. Resolves with the passkey creation options. Omit `code` to re-issue a challenge right after a verified code. */
-export const verifyCode = (id, code) =>
-  call("POST", `/students/${id}/verify`, code ? { code } : {}).then((d) => d.public_key_credential_creation_options);
+export const verifyCode = (id, code) => verifyAt(`/students/${id}`, code, { teacher: true });
 
 // Ask THIS device to create the passkey (the browser shows the Face ID / Touch ID / passcode sheet).
 const createCredential = async (options) => {
@@ -128,16 +138,13 @@ const createCredential = async (options) => {
 };
 
 /** Create the passkey on THIS device, then complete registration. */
-export const registerPasskey = async (id, options) =>
-  call("POST", `/students/${id}/passkey`, { public_key_credential: JSON.stringify(await createCredential(options)) });
+export const registerPasskey = (id, options) => registerAt(`/students/${id}`, options, { teacher: true });
 
 // ---- invite links (public: the token in the URL is the only credential, and only for its own row) ----
 export const inviteInfo = (token) => call("GET", `/invite/${token}`);
 export const inviteSend = (token) => call("POST", `/invite/${token}/send`, {});
-export const inviteVerify = (token, code) =>
-  call("POST", `/invite/${token}/verify`, code ? { code } : {}).then((d) => d.public_key_credential_creation_options);
-export const inviteRegister = async (token, options) =>
-  call("POST", `/invite/${token}/passkey`, { public_key_credential: JSON.stringify(await createCredential(options)) });
+export const inviteVerify = (token, code) => verifyAt(`/invite/${token}`, code);
+export const inviteRegister = (token, options) => registerAt(`/invite/${token}`, options);
 
 export const inviteLink = (token) => `${window.location.origin}${window.location.pathname}#/invite/${token}`;
 

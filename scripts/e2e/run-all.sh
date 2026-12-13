@@ -11,6 +11,7 @@ run() { name="$1"; shift; if "$@" > "$OUT/$name.txt" 2>&1; then echo "PASS  $nam
 
 for f in scripts/check-*.mjs; do case "$f" in *check-dist.mjs) ;; *) run "$(basename "$f" .mjs)" node "$f";; esac; done
 run worker-household node worker/test/household-passkey.test.mjs
+run worker-enroll node worker/test/enroll-security.test.mjs
 
 run build-github-pages npx vite build
 run check-dist-github-pages node scripts/check-dist.mjs dist /Music-Practice/
