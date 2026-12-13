@@ -2,3 +2,7 @@
 # byte range requests with 206, which iPhone Safari needs before it will play them.
 /immersive/*.mp4
   Cache-Control: public, max-age=86400
+
+# Tells Apple the Harmony iPad app belongs to this site, so passkeys work in it.
+/.well-known/apple-app-site-association
+  Content-Type: application/json
