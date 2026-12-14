@@ -160,24 +160,15 @@
 .hs-songbook .sb-item-leader::before { color: rgba(244, 237, 226, 0.5); }
 .hs-songbook .sb-item-lang,
 .hs-songbook .sb-item-added,
-.hs-songbook .sb-endsong-tag,
 .hs-songbook .sb-nochart-tag {
   font-size: 13px; letter-spacing: 0.08em; border-radius: 10px; padding: 3px 9px; white-space: nowrap;
   color: rgba(244, 237, 226, 0.8); border: 1px solid rgba(244, 237, 226, 0.26);
 }
-.hs-songbook .sb-item-added, .hs-songbook .sb-endsong-tag { color: #acd6ef; border-color: rgba(172, 214, 239, 0.5); }
+.hs-songbook .sb-item-added { color: #acd6ef; border-color: rgba(172, 214, 239, 0.5); }
 .hs-songbook .sb-nochart-tag { color: #f4ad9b; border-color: rgba(244, 173, 155, 0.55); }
 .hs-songbook .sb-hit { font-size: 15px; line-height: 1.35; color: rgba(244, 237, 226, 0.8); font-style: normal; margin-top: 4px; }
 .hs-songbook .sb-hit b { color: #acd6ef; font-weight: 600; }
 
-.hs-songbook .sb-endsong { border-style: dashed; border-color: rgba(244, 237, 226, 0.3); background: rgba(11, 10, 13, 0.45); }
-.hs-songbook .sb-endsong .sb-num { font-size: 14px; letter-spacing: 0.08em; color: rgba(244, 237, 226, 0.7); }
-.hs-songbook .sb-endsong-empty { color: rgba(244, 237, 226, 0.8); font-style: normal; }
-.hs-songbook .sb-endsong-clear {
-  min-height: 44px; padding: 4px 16px; border-radius: 22px;
-  background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #f4ede2;
-  font: 400 15px/1.2 "Lexend", system-ui, sans-serif;
-}
 .hs-songbook .sb-key-btn {
   min-width: 48px; min-height: 48px; padding: 4px 12px; border-radius: 24px;
   background: rgba(11, 10, 13, 0.8); border: 1.5px solid rgba(244, 237, 226, 0.45); color: #acd6ef;

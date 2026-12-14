@@ -11,7 +11,6 @@ import {
   savedShapesFor, saveShapeFor, deleteSavedShape, analyseShape,
 } from "./cutcapoAdapter.js";
 import { readInserts, addInsert, removeInsert, clearInserts, resolveInsert, isInsertId } from "./insertStore.js";
-import { readEndSong, writeEndSongLocal, fetchEndSong, setEndSong as setEndSongRemote, flushEndSongQueue } from "./endsongStore.js";
 import BassLineView from "./BassLineView.jsx";
 import { bassLinesFor } from "./basslines.js";
 import Tuner from "../tuner/Tuner.jsx";
@@ -90,13 +89,6 @@ const S = `
 .sb-item.nochart .sb-item-title{color:#c9c9dd;}
 .sb-nochart-tag{font-size:11px;letter-spacing:1px;color:#c9a24a;border:1px solid #5a4a20;border-radius:6px;padding:2px 6px;margin-left:auto;white-space:nowrap;}
 .sb-chartcount{font-size:12px;color:#8888aa;margin:2px 2px 8px;}
-/* THE END SONG — chosen on a phone mid-sermon, picked up here. Deliberately
-   unlike a Planning Center row: it is not part of the plan. */
-.sb-endsong{border-style:dashed;border-color:#3a3a58;background:#0b0b12;}
-.sb-endsong .sb-num{color:#6a6a8a;font-size:13px;letter-spacing:1px;}
-.sb-endsong-tag{font-size:11px;letter-spacing:1px;color:#8fb8d8;border:1px solid #2a4a63;border-radius:6px;padding:2px 6px;margin-left:6px;}
-.sb-endsong-empty{color:#7a7a99;font-style:italic;}
-.sb-endsong-clear{background:none;border:1px solid #2a2a40;border-radius:8px;color:#8888aa;font-family:inherit;font-size:12px;padding:4px 8px;cursor:pointer;}
 .sb-add-list{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-top:10px;}
 .sb-pos-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px;color:#8888aa;}
 /* chart */
@@ -1895,16 +1887,6 @@ export default function Songbook({ isTeacher, onBack, onKeepAlive, instrument, s
   // Bumped whenever a key override is written, so rows re-read localStorage.
   const [keyTick, setKeyTick] = useState(0);
 
-  // ---------------------------------------------------------------------
-  // END SONG. The closing song, chosen on a phone during the sermon and
-  // picked up here without the iPad being touched. Seeded from localStorage so
-  // it renders instantly and offline; refreshed from the server by the poll
-  // below. Keyed by service+date, so switching either shows the right one —
-  // or none — rather than carrying one service's closer into another.
-  // ---------------------------------------------------------------------
-  const [endSong, setEndSong] = useState(() => readEndSong(serviceId, date));
-  const [endPick, setEndPick] = useState(false);
-  const [endQuery, setEndQuery] = useState("");
   // The title of a no-chart row she tapped, so it can explain itself.
   const [noChartNote, setNoChartNote] = useState(null);
 
@@ -1922,79 +1904,7 @@ export default function Songbook({ isTeacher, onBack, onKeepAlive, instrument, s
     setAddQuery("");
     setDragIdx(null);
     setDragOver(null);
-    // An end song belongs to ONE service on ONE date. Re-seed from that
-    // service's own local value — which is null unless one was set for it —
-    // so a date change can never show last service's closing song.
-    setEndSong(readEndSong(serviceId, date));
-    setEndPick(false);
-    setEndQuery("");
     setNoChartNote(null);
-  }, [serviceId, date]);
-
-  // ---------------------------------------------------------------------
-  // THE POLL. This is the whole point of the feature: the iPad is on a stand
-  // on stage and she is walking back to it with a guitar. It must already be
-  // showing the closing song, so nothing here waits for a tap.
-  //
-  // Two triggers: coming back to the tab (the common case — the screen was
-  // asleep or she was in another app), and a gentle interval while a set is
-  // open. The interval is deliberately slack: this is one small row, and a
-  // stage device on church wifi should not be chattering.
-  //
-  // OFFLINE. fetchEndSong resolves undefined on any failure, and undefined
-  // means "could not tell" — only an explicit null clears the local value. So
-  // with no network the row simply keeps whatever it had and nothing errors.
-  // The queue is flushed on the same triggers, so a choice made offline goes
-  // out as soon as there is a connection again.
-  // ---------------------------------------------------------------------
-  const END_POLL_MS = 20000;
-  useEffect(() => {
-    if (!serviceId || !date) return;
-    let dead = false;
-    const sync = async () => {
-      if (dead) return;
-      await flushEndSongQueue();
-      if (dead) return;
-      const row = await fetchEndSong(serviceId, date);
-      if (dead || row === undefined) return;   // offline / unreachable: keep what we have
-      setEndSong((prev) => {
-        const same = (!prev && !row) || (prev && row && prev.chartId === row.chartId &&
-          (prev.key || null) === (row.key || null) && prev.updatedAt === row.updatedAt);
-        if (same) return prev;                 // no churn when nothing changed
-        writeEndSongLocal(serviceId, date, row);
-        return row;
-      });
-    };
-    sync();
-    const iv = setInterval(sync, END_POLL_MS);
-    const onVis = () => { if (document.visibilityState === "visible") sync(); };
-    document.addEventListener("visibilitychange", onVis);
-    window.addEventListener("online", sync);
-    window.addEventListener("focus", onVis);
-    return () => {
-      dead = true;
-      clearInterval(iv);
-      document.removeEventListener("visibilitychange", onVis);
-      window.removeEventListener("online", sync);
-      window.removeEventListener("focus", onVis);
-    };
-  }, [serviceId, date]);
-
-  // Set or clear it. The local write inside setEndSong lands first, so this
-  // device updates immediately whether or not the network is there.
-  const chooseEndSong = useCallback((entry, chartId) => {
-    const chart = library.charts[chartId];
-    if (!chart) return;
-    const row = { chartId, entryId: entry.id, title: chart.names.primary, key: null, updatedAt: new Date().toISOString() };
-    setEndSong(row);
-    setEndPick(false);
-    setEndQuery("");
-    setEndSongRemote(serviceId, date, row);
-  }, [serviceId, date]);
-
-  const clearEndSong = useCallback(() => {
-    setEndSong(null);
-    setEndSongRemote(serviceId, date, null);
   }, [serviceId, date]);
 
   // A song the override references, resolved back to a live library entry.
@@ -2015,23 +1925,9 @@ export default function Songbook({ isTeacher, onBack, onKeepAlive, instrument, s
     return override.items.map(resolveItem).filter(Boolean);
   }, [override, pcSongs, resolveItem]);
 
-  // The end song is the last song of the service, so once one is chosen it is
-  // part of THE running order like any other: the swipe reaches it and the
-  // position indicator counts it. It is appended rather than stored in the
-  // override, because it is not a rehearsal decision about the plan — it is a
-  // different device's live choice, and the two must not overwrite each other.
-  const endSongRow = useMemo(() => {
-    if (!endSong || !endSong.chartId) return null;
-    const chart = library.charts[endSong.chartId];
-    if (!chart) return null;                       // an id this build does not know
-    const entry = library.songs.find((sg) => sg.charts.includes(endSong.chartId));
-    if (!entry) return null;
-    return { entry, chartId: endSong.chartId, title: endSong.title || chart.names.primary, isEnd: true, planKey: null, leader: null };
-  }, [endSong]);
-
   // What the list renders and the swipe walks. One value, so they cannot
   // disagree about what the set is or how long it is.
-  const runOrder = useMemo(() => (endSongRow ? [...setSongs, endSongRow] : setSongs), [setSongs, endSongRow]);
+  const runOrder = setSongs;
 
   // ---------------------------------------------------------------------
   // THE LIST, WITH ITS HOLES. Rows in the order they are actually played,
@@ -2063,9 +1959,8 @@ export default function Songbook({ isTeacher, onBack, onKeepAlive, instrument, s
     } else {
       setSongs.forEach((sg, i) => { n += 1; rows.push({ kind: "song", pos: n, sg, key: "o" + i }); });
     }
-    if (endSongRow) rows.push({ kind: "song", pos: n + 1, sg: endSongRow, isEnd: true, key: "end" });
     return rows;
-  }, [override, planRows, setSongs, endSongRow]);
+  }, [override, planRows, setSongs]);
 
   // Did Planning Center change under an active override? Compared against the
   // basis the override was BUILT on, never against the previous render, so a
@@ -2138,7 +2033,6 @@ export default function Songbook({ isTeacher, onBack, onKeepAlive, instrument, s
   }, [setSongs, keyTick]);
 
   const addResults = useMemo(() => (addQuery.trim().length >= 2 ? search(index, addQuery).slice(0, 40) : []), [index, addQuery]);
-  const endResults = useMemo(() => (endQuery.trim().length >= 2 ? search(index, endQuery).slice(0, 40) : []), [index, endQuery]);
 
   const setKeyForChart = useCallback((chartId, name) => {
     writeKeyOverride(chartId, name);
@@ -2164,14 +2058,8 @@ export default function Songbook({ isTeacher, onBack, onKeepAlive, instrument, s
   if (open) {
     // Position is found by entry, so switching language/version inside a song
     // keeps the same slot in the set.
-    // The END SONG is located by chartId, not by entry: it is appended after
-    // the plan, so a song that is both in the plan and chosen as the closer
-    // would otherwise always resolve to its first slot and the swipe could
-    // never reach the last one.
     const navIndex = open.fromSet
-      ? (open.isEnd
-        ? runOrder.findIndex((s) => s.isEnd && s.chartId === open.chartId)
-        : runOrder.findIndex((s) => s.entry === open.entry))
+      ? runOrder.findIndex((s) => s.entry === open.entry)
       : -1;
     // The indicator must stay HONEST about the set: navigation skips songs
     // with no chart, but the set is still as long as it is. So the list the
@@ -2190,7 +2078,7 @@ export default function Songbook({ isTeacher, onBack, onKeepAlive, instrument, s
             Planning Center's key. A song opened from SEARCH has no plan context
             and gets null — it keeps using the chart's own key, as before. */}
         <ChartView entry={open.entry} chartId={open.chartId} fromSet={open.fromSet} setNav={setNav} planKey={open.fromSet ? (planKeyByChart[open.chartId] || null) : null} leader={open.fromSet && !open.isEnd ? (leaderByChart[open.chartId] || null) : null} index={index} serviceTypeId={serviceId} prefs={prefs} setPrefs={setPrefs} onKeepAlive={onKeepAlive} isTeacher={isTeacher} instrument={instrument}
-          onNavigate={(t) => setOpen({ entry: t.entry, chartId: t.chartId, fromSet: true, isEnd: !!t.isEnd })}
+          onNavigate={(t) => setOpen({ entry: t.entry, chartId: t.chartId, fromSet: true })}
           onLoadWhole={loadWholeSong}
           onBack={() => setOpen(null)} onSwitchChart={(id) => setOpen({ ...open, chartId: id })} />
       </div></>
@@ -2335,21 +2223,19 @@ export default function Songbook({ isTeacher, onBack, onKeepAlive, instrument, s
             // two only differ where holes exist, and holes only exist on PC's
             // order — which is exactly when reordering is off.
             const oi = setSongs.indexOf(sg);
-            const isEnd = !!row.isEnd;
             return (
               <div key={row.key}
-                className={"sb-item" + (isEnd ? " sb-endsong" : "") + (dragIdx === oi ? " dragging" : "") + (dragOver === oi ? " dragover" : "")}
-                draggable={reordering && !isEnd}
-                onDragStart={reordering && !isEnd ? () => setDragIdx(oi) : undefined}
-                onDragOver={reordering && !isEnd ? (ev) => { ev.preventDefault(); setDragOver(oi); } : undefined}
-                onDrop={reordering && !isEnd ? (ev) => { ev.preventDefault(); if (dragIdx != null) moveSong(dragIdx, oi); setDragIdx(null); setDragOver(null); } : undefined}
-                onDragEnd={reordering && !isEnd ? () => { setDragIdx(null); setDragOver(null); } : undefined}>
+                className={"sb-item" + (dragIdx === oi ? " dragging" : "") + (dragOver === oi ? " dragover" : "")}
+                draggable={reordering}
+                onDragStart={reordering ? () => setDragIdx(oi) : undefined}
+                onDragOver={reordering ? (ev) => { ev.preventDefault(); setDragOver(oi); } : undefined}
+                onDrop={reordering ? (ev) => { ev.preventDefault(); if (dragIdx != null) moveSong(dragIdx, oi); setDragIdx(null); setDragOver(null); } : undefined}
+                onDragEnd={reordering ? () => { setDragIdx(null); setDragOver(null); } : undefined}>
                 <span className="sb-num">{row.pos}</span>
-                <div style={{ flex: 1, cursor: reordering && !isEnd ? "default" : "pointer" }}
-                  onClick={() => { if (!reordering || isEnd) setOpen({ entry: sg.entry, chartId: sg.chartId, fromSet: true, isEnd }); }}>
+                <div style={{ flex: 1, cursor: reordering ? "default" : "pointer" }}
+                  onClick={() => { if (!reordering) setOpen({ entry: sg.entry, chartId: sg.chartId, fromSet: true }); }}>
                   <div className="sb-item-title">{sg.title}
                     {sg.added && <span className="sb-item-added">ADDED</span>}
-                    {isEnd && <span className="sb-endsong-tag">END SONG</span>}
                   </div>
                   {/* Who is singing it, quietly: secondary to the title, and
                       never mistaken for the song's other-language name. */}
@@ -2366,10 +2252,7 @@ export default function Songbook({ isTeacher, onBack, onKeepAlive, instrument, s
                   {shownKey || "—"}
                 </button>
 
-                {isEnd ? (
-                  <button className="sb-endsong-clear" title="Clear the end song"
-                    onClick={(ev) => { ev.stopPropagation(); clearEndSong(); }}>Clear</button>
-                ) : reordering ? (
+                {reordering ? (
                   <span className="sb-row-edit">
                     <button className="sb-move" disabled={oi === 0} title="Move up"
                       onClick={(ev) => { ev.stopPropagation(); moveSong(oi, oi - 1); }}>↑</button>
@@ -2389,51 +2272,6 @@ export default function Songbook({ isTeacher, onBack, onKeepAlive, instrument, s
               rendered above, in set order, holding their real position number.
               A hole in the middle of the set is the fact she needs to see. */}
 
-          {/* THE END SONG SLOT. Always present while a set is open, so there is
-              somewhere obvious for the closing song to land. Dashed and set
-              apart, because it is NOT part of the Planning Center plan — it is
-              chosen live, often from another device. */}
-          {(setData || endSongRow) && !endSongRow && (
-            <div className="sb-item sb-endsong" onClick={() => setEndPick(true)}>
-              <span className="sb-num">END</span>
-              <div style={{ flex: 1 }}>
-                <div className="sb-item-title sb-endsong-empty">End song — tap to choose</div>
-                <div className="sb-item-sub">Picked here or from a phone; it appears on every device.</div>
-              </div>
-            </div>
-          )}
-
-          {/* Choosing the end song: the same library search as everywhere else. */}
-          {endPick && (
-            <div className="sb-modal" role="dialog" aria-modal="true" onClick={() => setEndPick(false)}>
-              <div className="sb-sheet" onClick={(ev) => ev.stopPropagation()}>
-                <div className="sb-sheet-top">
-                  <span className="sb-sheet-name">End song</span>
-                  <span className="sb-sheet-sub">the closing song for this service</span>
-                  <button className="sb-sheet-close" onClick={() => setEndPick(false)}>Close</button>
-                </div>
-                <div style={{ marginTop: 10 }}>
-                  <input type="search" autoFocus placeholder="Search the library…" value={endQuery}
-                    onChange={(ev) => setEndQuery(ev.target.value)} />
-                </div>
-                <div className="sb-add-list">
-                  {endResults.length === 0 && <div className="sb-empty">{endQuery.trim().length < 2 ? "Type to search all " + library.songs.length + " songs." : "No chart matches “" + endQuery + "”."}</div>}
-                  {endResults.map((r, i) => (
-                    <button className="sb-item" key={i} onClick={() => chooseEndSong(r.entry, r.chart.id)}>
-                      <div style={{ flex: 1 }}>
-                        <div className="sb-item-title">{r.chart.names.primary}</div>
-                        <div className="sb-item-sub">{r.chart.artist}</div>
-                      </div>
-                      <span className="sb-item-lang">{r.chart.lang.toUpperCase()}</span>
-                    </button>
-                  ))}
-                </div>
-                <div className="sb-sheet-note" style={{ marginTop: 10 }}>
-                  Chosen here or on a phone — it appears on every device showing this service. Works offline too: the choice is kept and sent when there is a connection again.
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* A tapped song with no chart says why, rather than opening an
               empty view or doing nothing at all. */}

@@ -77,10 +77,6 @@ const mayEnroll = async (env, s, b, teacher) => {
   if (teacher) return true;
   return typeof b.enroll_token === "string" && safeEqual(b.enroll_token, await enrollProof(env, s));
 };
-const isTeacher = async (req, env) => {
-  try { await requireTeacher(req, env); return true; }
-  catch (e) { if (e instanceof HttpError) return false; throw e; }
-};
 
 // WebAuthn binds a passkey to the page's hostname (the RP ID), so it comes from the
 // caller's Origin, never from the body — and only allow-listed origins qualify.
@@ -98,8 +94,23 @@ const normalizePhone = (raw) => {
   return p;
 };
 
+// The largest real body is one passkey answer (a few KB). Anything bigger is refused unparsed.
+// Always hands back an object, so a body of null or a number cannot crash a handler.
+const MAX_BODY_BYTES = 32 * 1024;
 const readBody = async (req) => {
-  try { return await req.json(); } catch { throw new HttpError(400, "Body must be JSON"); }
+  const tooBig = new HttpError(413, "Request too large");
+  if (Number(req.headers.get("Content-Length")) > MAX_BODY_BYTES) throw tooBig;
+  let size = 0, text = "";
+  const dec = new TextDecoder();
+  if (req.body) for await (const chunk of req.body) {
+    size += chunk.byteLength;
+    if (size > MAX_BODY_BYTES) throw tooBig;
+    text += dec.decode(chunk, { stream: true });
+  }
+  let v;
+  try { v = JSON.parse(text + dec.decode()); } catch { throw new HttpError(400, "Body must be JSON"); }
+  if (!v || typeof v !== "object" || Array.isArray(v)) throw new HttpError(400, "Body must be a JSON object");
+  return v;
 };
 
 const getStudent = async (env, id) => {
@@ -268,18 +279,21 @@ const routes = [
   }],
 
   // Check the SMS code, then hand back the passkey registration challenge.
+  // By row id: only the signed in teacher (setup with the device in hand). Everyone else uses
+  // their own invite link, so a stranger who knows a row number can guess no codes here,
+  // spoil nobody's code and write nothing to the database.
   ["POST", /^\/students\/(\d+)\/verify$/, async (req, env, m) => {
+    await requireTeacher(req, env);
     const s = await getStudent(env, m[1]);
-    const b = (await readBody(req)) || {};
-    const teacher = await isTeacher(req, env);
-    // Same limit as the invite route. A signed in teacher has a count of their own, so a stranger
-    // using up the guesses cannot lock the teacher out.
-    if (b.code) await rateLimit(env, `verify:${teacher ? "teacher" : "student"}:${s.id}`, 5);
-    return verifyFlow(env, req, s, b, teacher);
+    const b = await readBody(req);
+    if (b.code) await rateLimit(env, `verify:teacher:${s.id}`, 5); // same limit as the invite route
+    return verifyFlow(env, req, s, b, true);
   }],
 
-  ["POST", /^\/students\/(\d+)\/passkey$/, async (req, env, m) =>
-    passkeyFlow(env, await getStudent(env, m[1]), (await readBody(req)) || {}, await isTeacher(req, env))],
+  ["POST", /^\/students\/(\d+)\/passkey$/, async (req, env, m) => {
+    await requireTeacher(req, env);
+    return passkeyFlow(env, await getStudent(env, m[1]), await readBody(req), true);
+  }],
 
   // ---- invite links: public, no teacher auth. A token only ever reaches its own row's enrollment. ----
   ["GET", /^\/invite\/([0-9a-f]+)$/, async (req, env, m) => {
@@ -293,14 +307,14 @@ const routes = [
   }],
   ["POST", /^\/invite\/([0-9a-f]+)\/verify$/, async (req, env, m) => {
     const s = await getByInvite(env, m[1]);
-    const b = (await readBody(req)) || {};
+    const b = await readBody(req);
     // Only code guesses count (6 digits must not be brute-forceable); re-issuing a passkey
     // challenge right after an accepted code carries no guess and stays free.
     if (b.code) await rateLimit(env, `verify:${m[1]}`, 5);
     return verifyFlow(env, req, s, b);
   }],
   ["POST", /^\/invite\/([0-9a-f]+)\/passkey$/, async (req, env, m) =>
-    passkeyFlow(env, await getByInvite(env, m[1]), (await readBody(req)) || {})],
+    passkeyFlow(env, await getByInvite(env, m[1]), await readBody(req))],
 
   ["POST", /^\/auth\/passkey\/start$/, async (req, env) => {
     const b = await readBody(req);
@@ -325,23 +339,23 @@ const routes = [
     return { public_key_credential_request_options: JSON.parse(r.public_key_credential_request_options) };
   }],
 
+  // No Stytch session is asked for or returned: nothing uses one, and it would let its holder
+  // change the family's sign in account at Stytch directly. The teacher gets only the Worker's own token.
   ["POST", /^\/auth\/passkey$/, async (req, env) => {
     const b = await readBody(req);
     if (!b.public_key_credential) throw new HttpError(400, "public_key_credential required");
     if (b.role === "teacher") {
       const r = await client(env).webauthn.authenticate({
         public_key_credential: typeof b.public_key_credential === "string" ? b.public_key_credential : JSON.stringify(b.public_key_credential),
-        session_duration_minutes: 60,
       });
       const { results } = await env.DB.prepare("SELECT * FROM students WHERE role = 'teacher' AND active = 1 AND stytch_user_id = ?").bind(r.user_id).all();
       const t = results.find((x) => ids(x).includes(r.webauthn_registration_id));
       if (!t) throw new HttpError(401, "That passkey does not belong to a teacher account");
-      return { authenticated: true, role: "teacher", student: publicStudent(t), session_token: r.session_token, teacher_token: await mintTeacherToken(env, t.id) };
+      return { authenticated: true, role: "teacher", student: publicStudent(t), teacher_token: await mintTeacherToken(env, t.id) };
     }
     const s = await getStudent(env, b.student_id);
     const r = await client(env).webauthn.authenticate({
       public_key_credential: typeof b.public_key_credential === "string" ? b.public_key_credential : JSON.stringify(b.public_key_credential),
-      session_duration_minutes: 60,
     });
     // The passkey must be one registered for THIS student (siblings can share a parent phone / Stytch user).
     // Household rule: siblings share a parent phone and a borrowed device, so a passkey registered by any
@@ -352,7 +366,7 @@ const routes = [
       : [];
     if (!acceptsPasskey(s, sib, r))
       throw new HttpError(401, "That passkey does not belong to this student");
-    return { authenticated: true, student: publicStudent(s), session_token: r.session_token };
+    return { authenticated: true, student: publicStudent(s) };
   }],
 
   ["POST", /^\/students\/(\d+)\/remove$/, async (req, env, m) => {

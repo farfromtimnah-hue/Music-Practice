@@ -2,7 +2,7 @@ import { useRef, useLayoutEffect } from "react";
 
 // Live-formatting phone field. The grouping is an accessibility aid (parens and dashes let a
 // dyslexic reader count digits and spot a missing/doubled/swapped one), not decoration.
-//   US:            (401) 651-4117     — formatted as you type; a leading 1 is dropped
+//   US:            (813) 555-0123     — formatted as you type; a leading 1 is dropped
 //   international: +5511999990000     — anything starting with "+" is left to the Worker's normalizePhone
 // The value the parent receives is the DISPLAYED string; the Worker strips the punctuation itself.
 
@@ -11,7 +11,7 @@ const digitsOf = (s) => s.replace(/\D/g, "");
 export const formatPhone = (raw) => {
   if (raw.trimStart().startsWith("+")) return "+" + digitsOf(raw).slice(0, 15);
   let d = digitsOf(raw);
-  if (d.length > 10 && d[0] === "1") d = d.slice(1); // pasted "1 401 651 4117"
+  if (d.length > 10 && d[0] === "1") d = d.slice(1); // pasted "1 813 555 0123"
   d = d.slice(0, 10);
   if (d.length === 0) return "";
   if (d.length <= 3) return `(${d}`;

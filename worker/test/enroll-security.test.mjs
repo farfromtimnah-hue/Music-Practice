@@ -15,6 +15,10 @@ const fake = `export default { Client: class {
   webauthn = {
     registerStart: async () => ({ public_key_credential_creation_options: JSON.stringify({ challenge: "YQ", user: { id: "YQ" } }) }),
     register: async ({ public_key_credential }) => ({ webauthn_registration_id: "reg-" + JSON.parse(public_key_credential).id }),
+    authenticateStart: async () => ({ public_key_credential_request_options: JSON.stringify({ challenge: "YQ" }) }),
+    // Like the real service: a session comes back only when one is asked for.
+    authenticate: async (a) => { globalThis.lastAuth = a; const c = JSON.parse(a.public_key_credential);
+      return { user_id: c.user, webauthn_registration_id: c.reg, ...(a.session_duration_minutes ? { session_token: "stytch-session", session_jwt: "stytch-jwt" } : {}) }; },
   };
 } };`;
 registerHooks({
@@ -54,6 +58,7 @@ const req = async (method, path, body, headers = {}) => {
   }), env);
   return { status: res.status, body: await res.json() };
 };
+const rateRows = () => sql.prepare("SELECT COUNT(*) AS n FROM rate_limits").get().n;
 const passkeys = (id) => sql.prepare("SELECT passkey_ids FROM students WHERE id = ?").get(id).passkey_ids;
 const teacherToken = async () => {
   const { createHmac } = await import("node:crypto");
@@ -96,42 +101,61 @@ const t = async (name, fn) => {
   catch (e) { failed++; console.log("FAIL " + name + " :: " + e.message.split("\n")[0]); }
 };
 
-for (const [label, path, id] of [["student", "/students/2", 2], ["teacher", "/students/1", 1], ["invite", "/invite/" + "2".repeat(32), 2]]) {
+const INVITE2 = "/invite/" + "2".repeat(32), INVITE3 = "/invite/" + "3".repeat(32);
+for (const [label, path, id] of [["student", "/students/2", 2], ["teacher", "/students/1", 1], ["invite", INVITE2, 2]]) {
   await t(`${label} row: after the owner's code, a stranger gets no challenge and enrolls nothing`, async () => {
-    assert.equal((await req("POST", path + "/verify", { code: CODE })).status, 200);
+    const owner = path.startsWith("/students") ? { "X-Teacher-Token": await teacherToken() } : {};
+    assert.equal((await req("POST", path + "/verify", { code: CODE }, owner)).status, 200);
     await assertShutOut(path, id);
     await assertShutOut(path, id, { enroll_token: "0".repeat(64) });
     await assertShutOut(path, id, { enroll_token: { toString: 1 } });
   });
 }
 await t("one child's proof does not work on another child's row", async () => {
-  const a = await req("POST", "/students/2/verify", { code: CODE });
-  await req("POST", "/students/3/verify", { code: CODE });
+  const a = await req("POST", INVITE2 + "/verify", { code: CODE });
+  assert.equal(a.status, 200);
+  assert.equal((await req("POST", INVITE3 + "/verify", { code: CODE })).status, 200);
+  await assertShutOut(INVITE3, 3, { enroll_token: a.body.enroll_token });
   await assertShutOut("/students/3", 3, { enroll_token: a.body.enroll_token });
 });
 await t("the proof is spent by a new code and by a finished setup, and expires", async () => {
-  const path = "/students/2";
+  const path = INVITE2;
   const first = (await req("POST", path + "/verify", { code: CODE })).body.enroll_token;
+  assert.equal(typeof first, "string");
   sql.prepare("UPDATE students SET verified_at = ? WHERE id = 2").run(new Date(Date.now() - 11 * 60e3).toISOString());
   await assertShutOut(path, 2, { enroll_token: first });
-  await req("POST", path + "/resend", {}, { "X-Teacher-Token": await teacherToken() });
+  await req("POST", "/students/2/resend", {}, { "X-Teacher-Token": await teacherToken() });
+  await new Promise((r) => setTimeout(r, 5)); // the proof is signed over the acceptance time, to the millisecond
   const second = (await req("POST", path + "/verify", { code: CODE })).body.enroll_token;
   await assertShutOut(path, 2, { enroll_token: first });
   assert.equal((await attack(path, { enroll_token: second })).status, 200);
   assert.notEqual((await attack(path, { enroll_token: second })).status, 200);
 });
-await t("code guesses on /students/:id/verify stop after 5", async () => {
-  for (let i = 0; i < 5; i++) assert.equal((await req("POST", "/students/2/verify", { code: "000000" })).status, 400);
-  assert.equal((await req("POST", "/students/2/verify", { code: CODE })).status, 429);
+await t("code guesses stop after 5: on an invite link, and for the teacher by row number", async () => {
+  for (let i = 0; i < 5; i++) assert.equal((await req("POST", INVITE2 + "/verify", { code: "000000" })).status, 400);
+  assert.equal((await req("POST", INVITE2 + "/verify", { code: CODE })).status, 429);
+  const h = { "X-Teacher-Token": await teacherToken() };
+  for (let i = 0; i < 5; i++) assert.equal((await req("POST", "/students/3/verify", { code: "000000" }, h)).status, 400);
+  assert.equal((await req("POST", "/students/3/verify", { code: CODE }, h)).status, 429);
 });
-await t("strangers using up the guesses do not lock out the signed in teacher", async () => {
+await t("a stranger who knows a row number can guess no code there: 401 even with the right code, nothing written", async () => {
+  for (const id of [1, 2, 3]) {
+    assert.equal((await req("POST", `/students/${id}/verify`, { code: CODE })).status, 401);
+    assert.equal((await req("POST", `/students/${id}/verify`, { code: "000000" })).status, 401);
+    assert.equal((await req("POST", `/students/${id}/passkey`, { public_key_credential: "{\"id\":\"attacker\"}" })).status, 401);
+    assert.equal((await req("POST", `/students/${id}/verify`, { code: CODE }, { "X-Teacher-Token": "1.9999999999999.00" })).status, 401);
+  }
+  assert.equal(rateRows(), 0, "a stranger made the database write");
+  assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM students WHERE verified_at IS NOT NULL OR otp_method_id IS NULL").get().n, 0, "a stranger used up a code");
+});
+await t("strangers hammering a row number do not lock out the signed in teacher", async () => {
   for (let i = 0; i < 6; i++) await req("POST", "/students/2/verify", { code: "000000" });
   api.setTeacherToken(await teacherToken());
   await api.registerPasskey(2, await api.verifyCode(2, CODE));
   assert.equal(passkeys(2), "reg-owner");
 });
 await t("a signed in teacher may get the challenge again and finish", async () => {
-  await req("POST", "/students/2/verify", { code: CODE });
+  assert.equal((await req("POST", INVITE2 + "/verify", { code: CODE })).status, 200); // the parent, on the invite link
   const h = { "X-Teacher-Token": await teacherToken() };
   assert.equal((await req("POST", "/students/2/verify", {}, h)).status, 200);
   assert.equal((await req("POST", "/students/2/passkey", { public_key_credential: "{\"id\":\"t\"}" }, h)).status, 200);
@@ -154,7 +178,8 @@ for (const [label, verify, register, teacher] of [
     assert.equal(passkeys(2), "reg-owner");
   });
   await t(`${label}: dismissed passkey sheet, then retry, works`, async () => {
-    api.clearTeacherPin(); // the retry must not depend on a teacher sign in
+    store.clear(); api.clearTeacherPin(); // an invite retry must not depend on a teacher sign in
+    if (teacher) api.setTeacherToken(await teacherToken());
     dismiss = true;
     await assert.rejects(register(await verify(CODE)));
     dismiss = false;
@@ -162,5 +187,70 @@ for (const [label, verify, register, teacher] of [
     assert.equal(passkeys(2), "reg-owner");
   });
 }
+
+// ---- sign in: no Stytch session is made or handed out ----
+const enrolled = () => sql.prepare("UPDATE students SET passkey_ids = 'reg-' || id").run();
+const signIn = (body, user, reg) => req("POST", "/auth/passkey", { ...body, public_key_credential: JSON.stringify({ user, reg }) });
+await t("student sign in works and returns no Stytch session and no teacher token", async () => {
+  enrolled();
+  const r = await signIn({ student_id: 2 }, "user-1", "reg-2");
+  assert.equal(r.status, 200);
+  assert.equal(r.body.authenticated, true);
+  assert.equal(globalThis.lastAuth.session_duration_minutes, undefined, "the Worker asked Stytch to start a session");
+  assert.equal(JSON.stringify(r.body).includes("stytch-"), false, "a Stytch session reached the browser");
+  assert.equal(r.body.session_token, undefined); assert.equal(r.body.teacher_token, undefined);
+});
+await t("teacher sign in works, returns the teacher token and no Stytch session", async () => {
+  enrolled();
+  const r = await signIn({ role: "teacher" }, "user-0", "reg-1");
+  assert.equal(r.status, 200);
+  assert.equal(globalThis.lastAuth.session_duration_minutes, undefined);
+  assert.equal(r.body.session_token, undefined);
+  assert.equal(JSON.stringify(r.body).includes("stytch-"), false);
+  assert.equal((await req("GET", "/students", undefined, { "X-Teacher-Token": r.body.teacher_token })).status, 200);
+});
+await t("a student passkey never signs in as teacher or as another family's child", async () => {
+  enrolled();
+  assert.equal((await signIn({ role: "teacher" }, "user-1", "reg-2")).status, 401);   // a student's passkey
+  assert.equal((await signIn({ role: "teacher" }, "user-0", "reg-2")).status, 401);   // right account, a passkey not on the teacher row
+  assert.equal((await signIn({ student_id: 3 }, "user-1", "reg-2")).status, 401);     // another family's child
+  assert.equal((await signIn({ student_id: 1 }, "user-1", "reg-2")).status, 401);     // the teacher row picked as a "student"
+  assert.equal((await req("POST", "/auth/passkey/start", { student_id: 2 })).status, 200);
+});
+await t("every teacher address refuses a stranger and a forged or expired token", async () => {
+  const { createHmac } = await import("node:crypto");
+  const sign = (secret, id, exp) => `${id}.${exp}.${createHmac("sha256", secret).update(`teacher.${id}.${exp}`).digest("hex")}`;
+  const soon = Date.now() + 3600e3;
+  sql.prepare("UPDATE students SET active = 0 WHERE id = 3").run();
+  const bad = [undefined, "", "1.2.3", sign("other-secret", 1, soon), sign(env.STYTCH_SECRET, 1, Date.now() - 1000),
+    sign(env.STYTCH_SECRET, 2, soon) /* a student row */, sign(env.STYTCH_SECRET, 3, soon) /* a removed row */,
+    `1.${soon}.${createHmac("sha256", env.STYTCH_SECRET).update(`enroll.1.${soon}`).digest("hex")}` /* a proof used as a token */];
+  const calls = [["GET", "/students"], ["POST", "/students"], ["POST", "/students/2/resend"], ["POST", "/students/2/invite"],
+    ["POST", "/students/2/remove"], ["POST", "/students/2/verify"], ["POST", "/students/2/passkey"]];
+  for (const tok of bad) for (const [m, path] of calls) {
+    const r = await req(m, path, m === "POST" ? { name: "X", instrument: "keys", phone: "5550100009", code: CODE } : undefined, tok === undefined ? {} : { "X-Teacher-Token": tok, "X-Teacher-PIN": "9999" });
+    assert.equal(r.status, 401, `${m} ${path} let in token ${String(tok).slice(0, 12)}`);
+  }
+  assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM students").get().n, 3);
+  assert.equal(sql.prepare("SELECT active FROM students WHERE id = 2").get().active, 1);
+});
+await t("oversize and non object bodies are refused before any work", async () => {
+  const big = await worker.fetch(new Request("https://test.invalid/auth/passkey/start", { method: "POST", headers: { Origin: "http://localhost:5173" }, body: JSON.stringify({ student_id: 2, pad: "x".repeat(40000) }) }), env);
+  assert.equal(big.status, 413);
+  const chunked = new ReadableStream({ start(c) { for (let i = 0; i < 40; i++) c.enqueue(new TextEncoder().encode(" ".repeat(1024))); c.enqueue(new TextEncoder().encode("{}")); c.close(); } });
+  assert.equal((await worker.fetch(new Request("https://test.invalid/auth/passkey/start", { method: "POST", headers: { Origin: "http://localhost:5173" }, body: chunked, duplex: "half" }), env)).status, 413);
+  for (const body of [null, 5, "x", [1]]) assert.equal((await req("POST", "/auth/passkey/start", body)).status, 400);
+  assert.equal((await req("POST", INVITE2 + "/verify", null)).status, 400);
+});
+await t("public answers carry no phone, no invite token and no sign in ids", async () => {
+  enrolled();
+  for (const r of [await req("GET", "/roster"), await req("GET", INVITE2), await req("POST", INVITE2 + "/verify", { code: CODE }), await signIn({ student_id: 2 }, "user-1", "reg-2")]) {
+    assert.ok(r.status === 200, "status " + r.status);
+    const text = JSON.stringify(r.body);
+    for (const leak of ["+1555", "phone", "invite_token", "2".repeat(32), "user-1", "stytch_user_id", "otp_method", "passkey_ids"]) assert.equal(text.includes(leak), false, "leaked " + leak);
+  }
+  assert.equal((await req("GET", "/roster")).body.students.some((x) => x.name === "Test Teacher"), false);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

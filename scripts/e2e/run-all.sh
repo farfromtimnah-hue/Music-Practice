@@ -17,6 +17,7 @@ run build-github-pages npx vite build
 run check-dist-github-pages node scripts/check-dist.mjs dist /Music-Practice/
 run build-cloudflare env CF_PAGES=1 npx vite build --outDir "$OUT/dist-cf" --emptyOutDir
 run check-dist-cloudflare node scripts/check-dist.mjs "$OUT/dist-cf" /
+run check-no-key-cloudflare node scripts/check-no-shared-key.mjs "$OUT/dist-cf"
 run build-test-copy env VITE_API_URL=http://127.0.0.1:8799 npx vite build --outDir "$OUT/dist-e2e" --emptyOutDir
 run check-dist-test-copy node scripts/check-dist.mjs "$OUT/dist-e2e" /Music-Practice/
 if grep -rq "musicpractice.workers.dev" "$OUT/dist-e2e"; then FAIL=1; echo "FAIL  the test copy names the real sign in service"; else echo "PASS  the test copy does not name the real sign in service"; fi
