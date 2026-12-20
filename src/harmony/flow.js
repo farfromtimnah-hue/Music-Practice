@@ -2,9 +2,8 @@
 // scripts/check-harmony-flow.mjs can prove every rule in node.
 //
 // Stages: "invite" (parent setup link), "signin", "style" (learning style),
-// "app" (films, menu and every activity), "lock" (the black screen).
+// "app" (films, menu and every activity).
 export const TEACHER_ID = "__teacher__";
-export const LOCK_MS = 15 * 60 * 1000;
 export const FILM_WAIT_MS = 6000;
 
 /* The first screen of an app load.
@@ -28,28 +27,17 @@ export function gate(stage, hasSession) {
 }
 
 /* Where a successful sign in lands.
-   pending: an address parked while signed out or locked. resume: true when the
-   remembered person is unlocking, so the room they left is still there. */
-export function afterSignIn({ teacher, style, pending, resume }) {
-  const keep = !!resume;
-  if (!teacher && !style) return { stage: "style", film: false, open: null, keep };
-  if (pending) return { stage: "app", film: false, open: pending, keep };
-  return { stage: "app", film: !keep, open: null, keep };
+   pending: an address parked while signed out. */
+export function afterSignIn({ teacher, style, pending }) {
+  if (!teacher && !style) return { stage: "style", film: false, open: null };
+  if (pending) return { stage: "app", film: false, open: pending };
+  return { stage: "app", film: true, open: null };
 }
 
 /* Where the learning style screen leads. changing: it was opened from the
    menu's Change Learning Style button, so the room is already there. */
 export function afterStyle({ changing }) {
   return changing ? { stage: "app", film: false, keep: true } : { stage: "app", film: true, keep: false };
-}
-
-export const canLock = (stage) => stage === "app" || stage === "style";
-
-/* Who the lock screen asks to sign in again: the remembered person, or
-   nobody (the name list) when no session is left. */
-export function lockTarget(session) {
-  if (!session) return null;
-  return { name: session.name, teacher: session.name === TEACHER_ID };
 }
 
 /* The films must never block the app. True means: stop waiting and show the

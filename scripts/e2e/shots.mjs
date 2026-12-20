@@ -16,7 +16,7 @@ async function look(page, name, size, { ownScreen = true } = {}) {
     const de = document.documentElement;
     if (de.scrollWidth > innerWidth + 1 || de.scrollHeight > innerHeight + 1) out.push(`the page is bigger than the screen (${de.scrollWidth}x${de.scrollHeight})`);
     const vis = (e) => { const s = getComputedStyle(e); if (s.visibility === "hidden" || s.display === "none" || +s.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight; };
-    const shown = [...document.querySelectorAll(".hy-root, .hy-update, .imo-hud.is-on, .imo-extras.is-on, .imo-note.is-on, .hs-students, .hy-lock")].filter(vis);
+    const shown = [...document.querySelectorAll(".hy-root, .hy-update, .imo-hud.is-on, .imo-extras.is-on, .imo-note.is-on, .hs-students")].filter(vis);
     const text = shown.map((e) => e.innerText).join("\n");
     if (/[—–]/.test(text)) out.push("a long dash is on screen");
     if (/[✓✗←→\u{1F393}\u{1F3B5}\u{1F3AE}\u{2B55}\u{1F590}\u{1F50D}\u{1F1E7}\u{1F3AF}\u{1F3BC}\u{2728}\u{2699}\u{1F441}\u{1F938}\u{1F442}\u{1F937}]/u.test(text)) out.push("an old picture mark is on screen");
@@ -154,11 +154,6 @@ for (const size of ONLY) {
   await look(page, "54-students-setup-here", size);
   await page.getByRole("button", { name: "Finish later" }).click();
   await page.locator('[data-hy="student"]').first().waitFor();
-  await page.clock.fastForward(16 * 60 * 1000);
-  await page.locator(".hy-lock").waitFor();
-  await look(page, "60-lock", size);
-  await page.locator(".hy-lock").click();
-  await look(page, "61-lock-face-id", size);
   ok(page.problems.length === 0, `${size} teacher: no errors: ` + page.problems.join(" | "));
   await page.context().close();
 }

@@ -2,7 +2,7 @@
 // video table (src/harmony/openingVideos.js).
 // Run: node scripts/check-harmony-flow.mjs
 import {
-  TEACHER_ID, LOCK_MS, FILM_WAIT_MS, bootPlan, gate, afterSignIn, afterStyle, canLock, lockTarget, filmFallback, menuCorners,
+  TEACHER_ID, FILM_WAIT_MS, bootPlan, gate, afterSignIn, afterStyle, filmFallback, menuCorners,
 } from "../src/harmony/flow.js";
 import { OPENING_VIDEOS, videosFor } from "../src/harmony/openingVideos.js";
 
@@ -42,38 +42,24 @@ ok(gate("signin", false) === "signin" && gate("signin", true) === "signin", "gat
 ok(gate("invite", false) === "invite", "gate: the invite page needs no session");
 
 /* 3. After sign in */
-same(afterSignIn({ teacher: false, style: null, pending: null, resume: false }),
-  { stage: "style", film: false, open: null, keep: false }, "new student, no style: learning style screen");
-same(afterSignIn({ teacher: false, style: null, pending: "songbook", resume: false }),
-  { stage: "style", film: false, open: null, keep: false }, "new student, no style, with a parked address: style first, the address is dropped, as today");
-same(afterSignIn({ teacher: false, style: "auditory", pending: null, resume: false }),
-  { stage: "app", film: true, open: null, keep: false }, "student with a style: films then menu");
-same(afterSignIn({ teacher: true, style: null, pending: null, resume: false }),
-  { stage: "app", film: true, open: null, keep: false }, "teacher: films then menu");
-same(afterSignIn({ teacher: false, style: "visual", pending: "songbook", resume: false }),
-  { stage: "app", film: false, open: "songbook", keep: false }, "#songbook after sign in: straight to the Songbook, no films");
-same(afterSignIn({ teacher: true, style: null, pending: "songbook", resume: false }),
-  { stage: "app", film: false, open: "songbook", keep: false }, "#songbook after teacher sign in: straight to the Songbook, no films");
-same(afterSignIn({ teacher: false, style: "visual", pending: null, resume: true }),
-  { stage: "app", film: false, open: null, keep: true }, "unlock by the remembered person: back where they were, no films");
-same(afterSignIn({ teacher: false, style: "visual", pending: "songbook", resume: true }),
-  { stage: "app", film: false, open: "songbook", keep: true }, "unlock with a parked address: keep the room, open the Songbook, no films");
-same(afterSignIn({ teacher: false, style: null, pending: null, resume: true }),
-  { stage: "style", film: false, open: null, keep: true }, "unlock while still choosing a style: back to the style screen");
+same(afterSignIn({ teacher: false, style: null, pending: null }),
+  { stage: "style", film: false, open: null }, "new student, no style: learning style screen");
+same(afterSignIn({ teacher: false, style: null, pending: "songbook" }),
+  { stage: "style", film: false, open: null }, "new student, no style, with a parked address: style first, the address is dropped, as today");
+same(afterSignIn({ teacher: false, style: "auditory", pending: null }),
+  { stage: "app", film: true, open: null }, "student with a style: films then menu");
+same(afterSignIn({ teacher: true, style: null, pending: null }),
+  { stage: "app", film: true, open: null }, "teacher: films then menu");
+same(afterSignIn({ teacher: false, style: "visual", pending: "songbook" }),
+  { stage: "app", film: false, open: "songbook" }, "#songbook after sign in: straight to the Songbook, no films");
+same(afterSignIn({ teacher: true, style: null, pending: "songbook" }),
+  { stage: "app", film: false, open: "songbook" }, "#songbook after teacher sign in: straight to the Songbook, no films");
 
 /* 4. After the learning style screen */
 same(afterStyle({ changing: false }), { stage: "app", film: true, keep: false }, "first style choice: then the films, then the menu");
 same(afterStyle({ changing: true }), { stage: "app", film: false, keep: true }, "Change Learning Style from the menu: back to the menu, no films");
 
-/* 5. The 15 minute lock */
-ok(LOCK_MS === 15 * 60 * 1000, "the lock is 15 minutes");
-ok(canLock("app") && canLock("style"), "the app and the style screen lock");
-ok(!canLock("signin") && !canLock("lock") && !canLock("invite"), "sign in, the lock itself and the invite page never lock");
-same(lockTarget(student), { name: "Lara", teacher: false }, "a tap on the lock: the Face ID step for the remembered student");
-same(lockTarget(teacher), { name: TEACHER_ID, teacher: true }, "a tap on the lock: the Face ID step for the remembered teacher");
-ok(lockTarget(null) === null, "a tap on the lock with no session: the name list");
-
-/* 6. The films never block the app */
+/* 5. The films never block the app */
 ok(FILM_WAIT_MS === 6000, "the wait is 6 seconds");
 ok(filmFallback({ error: true, online: true, stalledMs: 0 }) === true, "a film that fails to load: menu over the still");
 ok(filmFallback({ error: false, online: false, stalledMs: 0 }) === true, "offline: menu over the still");

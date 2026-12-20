@@ -646,7 +646,7 @@ const looksLikeSong = (it) => {
   return true;
 };
 
-function ChartView({ entry, chartId, fromSet, setNav, planKey, leader, onNavigate, onLoadWhole, index, serviceTypeId, onBack, onSwitchChart, prefs, setPrefs, onKeepAlive, isTeacher, instrument }) {
+function ChartView({ entry, chartId, fromSet, setNav, planKey, leader, onNavigate, onLoadWhole, index, serviceTypeId, onBack, onSwitchChart, prefs, setPrefs, isTeacher, instrument }) {
   const chart = library.charts[chartId];
   const detected = chart.key;
   // TWO SEPARATE FACTS, deliberately kept apart.
@@ -694,8 +694,6 @@ function ChartView({ entry, chartId, fromSet, setNav, planKey, leader, onNavigat
   const dragRef = useRef(null);
 
   useEffect(() => { migrateRelativeMinorKey(chartId, detected); setChartKeyOverride(lsGet("songbook_chartkey_" + chartId, null)); setKeyOverride(lsGet("songbook_key_" + chartId, null)); setNoticeDismissed(lsGet("songbook_notice_" + chartId, false)); setPlanNoticeDismissed(lsGet("songbook_pcnotice_" + chartId + "_" + (planKey || ""), false)); setCustomOrder(lsGet("songbook_order_" + chartId, null)); setCapoState(normalizeCapoSetting(lsGet("songbook_capo_" + chartId, null))); setInserts(readInserts(chartId)); setEditing(false); setPickKey(false); setFixChartKey(false); setTapped(null); setAddSecOpen(false); setTunerOpen(false); }, [chartId, planKey]);
-  // Keep the app's inactivity timer from blanking a chart that is open on stage.
-  useEffect(() => { if (!onKeepAlive) return; const t = setInterval(onKeepAlive, 60 * 1000); return () => clearInterval(t); }, [onKeepAlive]);
 
   // The key the CHART IS WRITTEN IN. Everything numeric measures against this
   // and only this, so the numbers are identical at every playing key.
@@ -1759,7 +1757,7 @@ const landingServiceId = (isTeacher, services) => {
   return [...list].sort((a, b) => defaultDateFor(a.id).localeCompare(defaultDateFor(b.id)))[0].id;
 };
 
-export default function Songbook({ isTeacher, onBack, onKeepAlive, instrument, services }) {
+export default function Songbook({ isTeacher, onBack, instrument, services }) {
   // WHICH SERVICES THIS PERSON CAN SEE — the single source of truth. The chips
   // render from it AND the landing service is chosen from it, so a student can
   // never be shown, or land on, a service that is not theirs.
@@ -2077,7 +2075,7 @@ export default function Songbook({ isTeacher, onBack, onKeepAlive, instrument, s
             swiping through the set and switching charts inside a song both keep
             Planning Center's key. A song opened from SEARCH has no plan context
             and gets null — it keeps using the chart's own key, as before. */}
-        <ChartView entry={open.entry} chartId={open.chartId} fromSet={open.fromSet} setNav={setNav} planKey={open.fromSet ? (planKeyByChart[open.chartId] || null) : null} leader={open.fromSet && !open.isEnd ? (leaderByChart[open.chartId] || null) : null} index={index} serviceTypeId={serviceId} prefs={prefs} setPrefs={setPrefs} onKeepAlive={onKeepAlive} isTeacher={isTeacher} instrument={instrument}
+        <ChartView entry={open.entry} chartId={open.chartId} fromSet={open.fromSet} setNav={setNav} planKey={open.fromSet ? (planKeyByChart[open.chartId] || null) : null} leader={open.fromSet && !open.isEnd ? (leaderByChart[open.chartId] || null) : null} index={index} serviceTypeId={serviceId} prefs={prefs} setPrefs={setPrefs} isTeacher={isTeacher} instrument={instrument}
           onNavigate={(t) => setOpen({ entry: t.entry, chartId: t.chartId, fromSet: true })}
           onLoadWhole={loadWholeSong}
           onBack={() => setOpen(null)} onSwitchChart={(id) => setOpen({ ...open, chartId: id })} />

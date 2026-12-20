@@ -46,12 +46,8 @@ class ToolGuard extends Component {
 /* Draws one activity. Everything it is given is the signed in person's real
    data, and every log line goes to today's logger.
    ctx = { teacher, instrument, services, log, ptLog, who, lockedKey, onLock,
-           keepAlive, locked, onRosterChange, onSignOut } */
+           onRosterChange, onSignOut } */
 export function renderActivity(item, back, rect, ctx) {
-  // While the screen is locked the Tuner is taken away, so the microphone
-  // is let go. It comes back when the same person signs in again.
-  if (ctx.locked && item.id === "tuner") return null;
-
   const Game = SEATED[item.id];
   if (Game) {
     const extra = item.id === "previewKey" ? { lockedKey: ctx.lockedKey, onLock: ctx.onLock } : null;
@@ -65,7 +61,7 @@ export function renderActivity(item, back, rect, ctx) {
     <ToolGuard key={item.id} title={item.label} onBack={back}>
     <Suspense fallback={<SheetLoading title={item.label} onBack={back} seatedSrc={SEATED_SRC} />}>
       <Tool rect={rect} seatedSrc={SEATED_SRC} onBack={back} role={role} onLog={ctx.log}
-        services={ctx.services} onKeepAlive={ctx.keepAlive}
+        services={ctx.services}
         onRosterChange={ctx.onRosterChange} onSignOut={ctx.onSignOut} />
     </Suspense>
     </ToolGuard>

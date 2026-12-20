@@ -8,10 +8,9 @@ import StyleScreen from "./StyleScreen.jsx";
 import UpdateCard from "./UpdateCard.jsx";
 import { WhoNote, cornerButtons } from "./MenuCorners.jsx";
 import { renderActivity } from "./activities.jsx";
-import { useIdleLock } from "./useIdleLock.js";
 import { warmChartFonts } from "./chartFonts.js";
 import { videosFor } from "./openingVideos.js";
-import { TEACHER_ID, afterSignIn, afterStyle, bootPlan, canLock, gate, lockTarget } from "./flow.js";
+import { TEACHER_ID, afterSignIn, afterStyle, bootPlan, gate } from "./flow.js";
 import {
   HASH_FOR, clearSession, inviteFromHash, logActivity, readSession, readStyle, routeFromHash, servicesFor, writeSession, writeStyle,
 } from "./session.js";
@@ -39,7 +38,6 @@ export default function HarmonyApp() {
   const [boot] = useState(firstState);
   const [inviteToken, setInviteToken] = useState(() => inviteFromHash());
   const [stage, setStage] = useState(boot.plan.stage);            // signin, style, app
-  const [lock, setLock] = useState(null);                         // null, "black", "signin"
   const [person, setPerson] = useState(boot.person);
   const [room, setRoom] = useState(() => (boot.plan.stage === "app" ? { key: 1, film: boot.plan.film, open: boot.plan.open } : null));
   const [openId, setOpenId] = useState(boot.plan.open);           // the activity that is open, or null on the menu
@@ -62,13 +60,12 @@ export default function HarmonyApp() {
   useEffect(() => { warmChartFonts(); }, []);
 
   const session = readSession();
-  const shown = gate(lock ? "lock" : stage, !!session);
-  const keepAlive = useIdleLock(canLock(stage) && !lock && !!session && !inviteToken, () => setLock("black"));
+  const shown = gate(stage, !!session);
 
   /* ---------- leaving ---------- */
   const toSignIn = useCallback(() => {
     setPerson(null); setRoom(null); setOpenId(null); setLearningStyle(null); setLockedKey(null); setGroup(0);
-    setChosen(""); setAuthMsg(""); setPendingRoute(null); setLock(null); setStage("signin");
+    setChosen(""); setAuthMsg(""); setPendingRoute(null); setStage("signin");
   }, []);
   // Sign out: forget the remembered person and hand the device back to the name list.
   const signOut = useCallback(() => {
@@ -89,16 +86,9 @@ export default function HarmonyApp() {
 
   /* ---------- arriving ---------- */
   const arrive = (who, style) => {
-    const resume = !!lock && !!person && person.name === who.name;
-    const plan = afterSignIn({ teacher: who.teacher, style, pending: pendingRoute, resume });
+    const plan = afterSignIn({ teacher: who.teacher, style, pending: pendingRoute });
     setPendingRoute(null); setChosen(""); setAuthMsg("");
-    if (plan.keep) {
-      // The same person came back: the room they left is still there.
-      setLock(null);
-      if (plan.open && control.current) control.current.open(plan.open);
-      return;
-    }
-    setPerson(who); setLearningStyle(style); setLockedKey(null); setGroup(0); setLock(null);
+    setPerson(who); setLearningStyle(style); setLockedKey(null); setGroup(0);
     setOpenId(plan.open);
     setRoom(plan.stage === "app" ? { key: ++roomCount.current, film: plan.film, open: plan.open } : null);
     setStage(plan.stage);
@@ -139,11 +129,11 @@ export default function HarmonyApp() {
   /* ---------- the address ---------- */
   // Keep the address pointing at where the person is: #songbook on the Songbook, nothing elsewhere.
   useEffect(() => {
-    if (inviteToken || lock || shown === "signin") return;
+    if (inviteToken || shown === "signin") return;
     const want = (stage === "app" && HASH_FOR[openId]) || "";
     if (window.location.hash === want) return;
     try { window.history.replaceState(null, "", window.location.pathname + window.location.search + want); } catch (e) { /* the address stays as it is */ }
-  }, [stage, openId, inviteToken, lock, shown]);
+  }, [stage, openId, inviteToken, shown]);
 
   // A changed address. It is obeyed only for someone signed in; otherwise it waits for the sign in.
   useEffect(() => {
@@ -152,12 +142,12 @@ export default function HarmonyApp() {
       if (inv) { setInviteToken(inv); return; }
       const r = routeFromHash();
       if (!r) return;
-      if (readSession() && stage === "app" && !lock && control.current) control.current.open(r);
+      if (readSession() && stage === "app" && control.current) control.current.open(r);
       else setPendingRoute(r);
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [stage, lock]);
+  }, [stage]);
 
   /* ---------- the menu ---------- */
   const teacher = !!person && person.teacher;
@@ -192,18 +182,18 @@ export default function HarmonyApp() {
   );
 
   // THE GATE. With no session nothing but the sign in screen is drawn.
-  if (shown === "signin" && !lock) return <>{entry}{update}</>;
+  if (shown === "signin") return <>{entry}{update}</>;
 
   const who = teacher ? "teacher" : person.name;
   const ctx = {
-    teacher, instrument: person.instrument, who, locked: !!lock,
+    teacher, instrument: person.instrument, who,
     services: teacher ? [] : servicesFor(person.name),
     log: (a) => logActivity(who, a),
     ptLog: (a) => logActivity(teacher ? "" : person.name, a), // as today: this one is written under the student name only
-    lockedKey, onLock: setLockedKey, keepAlive, onRosterChange: loadRoster, onSignOut: signOut,
+    lockedKey, onLock: setLockedKey, onRosterChange: loadRoster, onSignOut: signOut,
   };
   const corners = cornerButtons({ teacher, onSignOut: signOut, onChangeStyle: () => setStage("style") });
-  const covered = !!lock || stage === "style";
+  const covered = stage === "style";
 
   return (
     <>
@@ -230,21 +220,12 @@ export default function HarmonyApp() {
         )}
       </div>
 
-      {stage === "style" && !lock && (
+      {stage === "style" && (
         <StyleScreen current={learningStyle}
           onChoose={(s) => pickStyle(s, false)} onQuizDone={(s) => pickStyle(s, true)}
           onCancel={room && learningStyle ? () => setStage("app") : undefined} />
       )}
 
-      {lock === "black" && (
-        <button type="button" className="hy-lock" aria-label="Locked. Tap to sign in." data-hy="lock" autoFocus
-          onClick={() => {
-            const t = lockTarget(readSession());
-            if (!t) { toSignIn(); return; }
-            setChosen(t.name); setAuthMsg(""); setLock("signin");
-          }} />
-      )}
-      {lock === "signin" && entry}
       {update}
     </>
   );
