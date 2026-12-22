@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { FILL_ORDER, GEO, isCorrect, keyPosition, spokenName, stateAt } from "./circleOrder.js";
+import { FILL_ORDER, FLAT_KEYS, GEO, SHARP_KEYS, isCorrect, keyPosition, spokenName, stateAt } from "./circleOrder.js";
+import CircleKeyRound from "./CircleKeyRound.jsx";
 import { RingGlass } from "./RingCircle.jsx";
 import { Note } from "./Signs.jsx";
 import "./circle.css";
@@ -13,8 +14,12 @@ import "./circle.css";
    - onBack(): leave to the menu
    - onLog (optional): today's log lines. circle_fill_start when Play again
      starts a new circle (the menu button logs the first start, as today) and
-     circle_fill_complete when the circle is full. "correct" is how many keys
-     were placed with no wrong tap, "total" is how many keys there were to place. */
+     circle_fill_complete when the whole game is finished. "correct" is how many keys
+     were placed with no wrong tap, "total" is how many keys there were to place.
+
+   The game: place the eight sharp keys, then for each of them (in order) count
+   the sharps, name them, and play the major scale on the piano. Then the same
+   for the seven flat keys. The key rounds are in CircleKeyRound.jsx. */
 
 const LEFT_X = 150;
 const RIGHT_X = 1250;
@@ -28,6 +33,7 @@ const reducedMotion = () =>
 export default function CircleGame({ rect, seatedSrc, onBack, onLog }) {
   const [step, setStep] = useState(0);
   const [wrong, setWrong] = useState(0);
+  const [round, setRound] = useState(null); // null, or { side, idx }: the key being played
   const clean = useRef(0); // keys placed with no wrong tap, this circle
   const tiles = useRef({});
   const st = stateAt(step);
@@ -48,13 +54,34 @@ export default function CircleGame({ rect, seatedSrc, onBack, onLog }) {
     );
   }
 
+  if (round) {
+    const keys = round.side === "sharp" ? SHARP_KEYS : FLAT_KEYS;
+    const next = () => {
+      if (round.idx + 1 < keys.length) { setRound({ side: round.side, idx: round.idx + 1 }); return; }
+      setRound(null);
+      if (round.side === "flat" && onLog) onLog({ type: "circle_fill_complete", correct: clean.current, total: FILL_ORDER.length });
+    };
+    return (
+      <CircleKeyRound
+        key={round.side + round.idx}
+        frame={{ rect, seatedSrc, onBack }}
+        keyName={keys[round.idx]}
+        side={round.side}
+        kicker={(round.side === "sharp" ? "Sharp side" : "Flat side") + ", key " + (round.idx + 1) + " of " + keys.length}
+        onDone={next}
+      />
+    );
+  }
+
   const tap = (note, i) => {
     if (st.done) return;
     if (isCorrect(step, note)) {
       if (wrong === 0) clean.current += 1;
-      if (stateAt(step + 1).done && onLog) onLog({ type: "circle_fill_complete", correct: clean.current, total: step + 1 });
       setStep(step + 1);
       setWrong(0);
+      // the sharp side is full, or the flat side is full: play each key of that side
+      if (step + 1 === SHARP_KEYS.length) setRound({ side: "sharp", idx: 0 });
+      else if (step + 1 === FILL_ORDER.length) setRound({ side: "flat", idx: 0 });
       return;
     }
     setWrong(wrong + 1);
@@ -68,7 +95,7 @@ export default function CircleGame({ rect, seatedSrc, onBack, onLog }) {
     }
   };
 
-  const again = () => { setStep(0); setWrong(0); clean.current = 0; if (onLog) onLog({ type: "circle_fill_start" }); };
+  const again = () => { setStep(0); setWrong(0); setRound(null); clean.current = 0; if (onLog) onLog({ type: "circle_fill_start" }); };
   const hint = wrong >= 2;
   const bead = st.done ? keyPosition(FILL_ORDER[FILL_ORDER.length - 1]) : keyPosition(st.target);
   const said = step === 0 ? "" : st.done ? "Circle complete" :

@@ -373,11 +373,11 @@ function FamilyReveal({ frame, head, keyName, nextLabel, onNext }) {
 
 /* ---------- fill the circle with your hand (from CircleFill.jsx, hand mode) ---------- */
 
-const sharpCount = (k) => (k === "C" ? 0 : SHARP_KEYS.indexOf(k));
+export const sharpCount = (k) => (k === "C" ? 0 : SHARP_KEYS.indexOf(k));
 const flatCount = (k) => FLAT_KEYS.indexOf(k) + 1;
-const countFor = (k, side) => (side === "sharp" ? sharpCount(k) : flatCount(k));
+export const countFor = (k, side) => (side === "sharp" ? sharpCount(k) : flatCount(k));
 // In the order the sharps or flats are added: this is the order that is checked.
-const notesFor = (k, side) =>
+export const notesFor = (k, side) =>
   side === "sharp"
     ? SHARP_ORDER.slice(0, sharpCount(k)).map((n) => n + "#")
     : FLAT_ORDER.slice(0, flatCount(k)).map((n) => n + "b");

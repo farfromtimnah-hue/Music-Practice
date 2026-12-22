@@ -64,15 +64,36 @@ const KB = buildKeyboard();
 // Photo-realistic top-down keyboard. Pure SVG — gradients, seams, drop shadows.
 // `lit` maps an absolute key index -> { label, finger }.
 // ---------------------------------------------------------------------------
-export function Keyboard({ lit, accent = "#f0c040" }) {
+// Optional `span` is [lowest, highest] key index to show: the keyboard is cropped to just
+// those keys (plus one white key on the right), so the keys are bigger.
+// Optional `tap(midi)` makes every key pressable. Optional `wrong` is a Set of
+// key indexes shown as wrong (red, with a cross, so color is not the only sign).
+// Without them the keyboard is drawn exactly as before.
+const KEY_WORDS = ["C", "C sharp", "D", "D sharp", "E", "F", "F sharp", "G", "G sharp", "A", "A sharp", "B"];
+const tapProps = (tap, midi) => (tap ? {
+  role: "button", tabIndex: 0, "data-midi": midi, "aria-label": KEY_WORDS[midi % 12] + (midi >= 12 ? " high" : " low"),
+  style: { cursor: "pointer", touchAction: "manipulation" },
+  onClick: () => tap(midi),
+  onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(midi); } },
+} : {});
+
+export function Keyboard({ lit, accent = "#f0c040", tap, wrong, span }) {
   const PAD = 10;
+  let box = `0 0 ${KB.width + PAD * 2} ${KB.height + PAD * 2 + 6}`;
+  if (span) {
+    const first = Math.max(0, KB.whites.filter((k) => k.midi <= span[0]).length - 1);
+    const hi = KB.whites.findIndex((k) => k.midi >= span[1]);
+    const last = Math.min(KB.whites.length - 1, (hi < 0 ? KB.whites.length - 1 : hi) + 1);
+    box = `${first * WHITE_W + PAD - 8} 0 ${(last - first + 1) * WHITE_W + 16} ${KB.height + PAD * 2 + 6}`;
+  }
+  const isWrong = (m) => !!(wrong && wrong.has(m));
   return (
     <div className="kbs-kbwrap">
       <svg
-        viewBox={`0 0 ${KB.width + PAD * 2} ${KB.height + PAD * 2 + 6}`}
+        viewBox={box}
         style={{ width: "100%", height: "auto", display: "block" }}
         role="img"
-        aria-label="Piano keyboard viewed from directly overhead, with the highlighted keys and fingering numbers"
+        aria-label={tap ? "Piano keyboard" : "Piano keyboard viewed from directly overhead, with the highlighted keys and fingering numbers"}
       >
         <defs>
           {/* white key: ivory, very slightly brighter at the player's end */}
@@ -119,15 +140,20 @@ export function Keyboard({ lit, accent = "#f0c040" }) {
           {/* WHITE KEYS */}
           {KB.whites.map((k) => {
             const info = lit.get(k.midi);
+            const bad = isWrong(k.midi);
             return (
-              <g key={`w${k.midi}`} filter={info ? "url(#kbsGlow)" : undefined}>
+              <g key={`w${k.midi}`} filter={info ? "url(#kbsGlow)" : undefined} {...tapProps(tap, k.midi)}>
                 <rect
                   x={k.x + GAP / 2} y={0}
                   width={WHITE_W - GAP} height={WHITE_H}
                   rx="3.5" ry="3.5"
-                  fill={info ? "url(#kbsWhiteLit)" : "url(#kbsWhite)"}
-                  stroke={info ? "#8a6410" : "#b9b9c6"} strokeWidth="0.8"
+                  fill={bad ? "#f3b4aa" : info ? "url(#kbsWhiteLit)" : "url(#kbsWhite)"}
+                  stroke={bad ? "#b3261e" : info ? "#8a6410" : "#b9b9c6"} strokeWidth={bad ? 3 : 0.8}
                 />
+                {bad && (
+                  <path d={`M${k.x + 10} ${WHITE_H - 56}l${WHITE_W - 20} ${WHITE_W - 20}m0 -${WHITE_W - 20}l-${WHITE_W - 20} ${WHITE_W - 20}`}
+                    stroke="#8c1a14" strokeWidth="5" strokeLinecap="round" fill="none" />
+                )}
                 {/* seam shading down the right-hand edge */}
                 <rect
                   x={k.x + WHITE_W - GAP / 2 - 2} y={0}
@@ -155,15 +181,20 @@ export function Keyboard({ lit, accent = "#f0c040" }) {
           {/* BLACK KEYS — drawn after so they sit above the whites */}
           {KB.blacks.map((k) => {
             const info = lit.get(k.midi);
+            const bad = isWrong(k.midi);
             return (
-              <g key={`b${k.midi}`} filter="url(#kbsShadow)">
+              <g key={`b${k.midi}`} filter="url(#kbsShadow)" {...tapProps(tap, k.midi)}>
                 <rect
                   x={k.x} y={-2}
                   width={BLACK_W} height={BLACK_H}
                   rx="3" ry="3"
-                  fill={info ? "url(#kbsBlackLit)" : "url(#kbsBlack)"}
-                  stroke={info ? accent : "#000"} strokeWidth={info ? 1.6 : 0.6}
+                  fill={bad ? "#a3342c" : info ? "url(#kbsBlackLit)" : "url(#kbsBlack)"}
+                  stroke={bad ? "#ffb4a8" : info ? accent : "#000"} strokeWidth={bad ? 3 : info ? 1.6 : 0.6}
                 />
+                {bad && (
+                  <path d={`M${k.x + 5} ${BLACK_H - 40}l${BLACK_W - 10} ${BLACK_W - 10}m0 -${BLACK_W - 10}l-${BLACK_W - 10} ${BLACK_W - 10}`}
+                    stroke="#fff" strokeWidth="4" strokeLinecap="round" fill="none" />
+                )}
                 {/* gloss highlight along the top face */}
                 <rect
                   x={k.x + 3} y={2} width={BLACK_W - 6} height={BLACK_H * 0.42}

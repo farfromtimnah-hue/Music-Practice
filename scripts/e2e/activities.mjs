@@ -2,7 +2,8 @@
 // lines each one must write to c5Log (same names and shape as today).
 // Run: node scripts/e2e/activities.mjs
 import { chromium, newPage, givePasskey, signIn, toMenu, openItem, backToMenu, logLines, api, APP, tally, shot } from "./lib.mjs";
-import { FILL_ORDER, stateAt, spokenName } from "../../src/immersive/circleOrder.js";
+import { FILL_ORDER, SHARP_KEYS, FLAT_KEYS, stateAt, spokenName } from "../../src/immersive/circleOrder.js";
+import { scaleByName, PC } from "../../src/keyboard/theory.js";
 import { GUITAR_CHORDS } from "../../src/immersive/fretData.js";
 
 const { ok, done } = tally();
@@ -38,6 +39,75 @@ async function playPractice(page) {
   await page.locator('[data-qz="results"]').waitFor();
 }
 
+// Fill in the Circle, the no hand game: each key of one side, in order, is a count, the names, then the piano.
+const SHARP_ORDER = ["F", "C", "G", "D", "A", "E", "B"], FLAT_ORDER = ["B", "E", "A", "D", "G", "C", "F"];
+const LETTER_ROW = ["A", "B", "C", "D", "E", "F", "G"]; // the order of the name buttons, as in the hand game
+const BLACK_PCS = [1, 3, 6, 8, 10];
+// Press the first key shown on screen with this pitch (the piano shows only the part the scale needs).
+const pressKey = async (page, pc) => {
+  const frame = await page.locator(".kbs-kbwrap svg").boundingBox();
+  const keys = page.locator(".kbs-kbwrap [data-midi]");
+  const n = await keys.count();
+  let best = null;
+  for (let i = 0; i < n; i++) {
+    const midi = +(await keys.nth(i).getAttribute("data-midi"));
+    if (midi % 12 !== pc) continue;
+    const box = await keys.nth(i).boundingBox();
+    if (box.x < frame.x || box.x + box.width > frame.x + frame.width) continue; // cropped out of view
+    if (!best || midi < best.midi) best = { midi, box };
+  }
+  const { midi, box } = best;
+  const black = BLACK_PCS.includes(midi % 12);
+  await page.mouse.click(box.x + box.width / 2, black ? box.y + box.height * 0.3 : box.y + box.height - 10);
+};
+async function playSide(page, keys, side, tag) {
+  for (const k of keys) {
+    const n = side === "sharp" ? SHARP_KEYS.indexOf(k) : FLAT_KEYS.indexOf(k) + 1;
+    const mark = side === "sharp" ? "#" : "b";
+    const names = (side === "sharp" ? SHARP_ORDER : FLAT_ORDER).slice(0, n).map((l) => l + mark);
+    // 1. how many
+    await page.locator(`[data-qz="count"][data-key="${k}"]`).waitFor();
+    ok(await page.locator(".qz-btn").count() === 0, `${tag} ${k}: no Check or Next button on the count`);
+    const wrongCount = (n + 3) % 8;
+    await page.locator(".qz-pill").nth(wrongCount).click();
+    ok(await page.locator(".qz-pill.is-wrong").count() === 1 && await page.locator('[data-qz="count"]').count() === 1, `${tag} ${k}: a wrong count shows as wrong and stays on the count`);
+    await page.locator(".qz-pill").nth(n).click();
+    // 2. which ones, in order
+    if (n > 0) {
+      await page.locator(`[data-qz="names"][data-key="${k}"]`).waitFor();
+      ok(await page.locator(".qz-btn").count() === 0, `${tag} ${k}: no Check or Next button on the names`);
+      if (n > 1) {
+        await page.locator(".qz-pill").nth(LETTER_ROW.indexOf(names[1][0])).click(); // the second one first is out of order
+        ok(await page.locator(".qz-pill.is-wrong").count() === 1 && await page.locator('[data-qz="names"]').count() === 1, `${tag} ${k}: a name out of order shows as wrong`);
+        await page.waitForTimeout(1000);
+      }
+      for (const nm of names) await page.locator(".qz-pill").nth(LETTER_ROW.indexOf(nm[0])).click();
+    }
+    // 3. the piano opens right away
+    await page.locator(`[data-qz="piano"][data-key="${k}"]`).waitFor({ timeout: 2000 });
+    ok(await page.locator('[data-qz="piano"]').getAttribute("data-played") === "", `${tag} ${k}: nothing on the piano is marked before a press`);
+    const seven = scaleByName(k).notes.slice(0, 7);
+    const wrongPc = (PC[seven[0]] + 1) % 12 === PC[seven[1]] % 12 ? (PC[seven[0]] + 3) % 12 : (PC[seven[0]] + 1) % 12;
+    await pressKey(page, wrongPc);
+    ok(await page.locator('[data-qz="piano"]').getAttribute("data-played") === "" && await page.locator('[data-qz="feedback"]').innerText().then((t) => t.includes("Try again")), `${tag} ${k}: a wrong first key does not advance`);
+    await page.waitForTimeout(1000);
+    for (let i = 0; i < 7; i++) {
+      if (i === 6 && k === "G") { // the white F is wrong, the black F sharp is right
+        await pressKey(page, 5);
+        ok((await page.locator('[data-qz="piano"]').getAttribute("data-played")).split(" ").length === 6, "G: the white F is wrong and does not advance");
+        await page.waitForTimeout(1000);
+        await shot(page, "circle-piano-G-ipad");
+      }
+      await pressKey(page, PC[seven[i]] % 12);
+      if (i === 3 && ["C", "G", "F#", "C#", "Gb", "Cb"].includes(k)) await shot(page, "circle-piano-" + k.replace("#", "sharp") + "-ipad");
+      ok((await page.locator('[data-qz="piano"]').getAttribute("data-played")).split(" ").filter(Boolean).length === i + 1, `${tag} ${k}: note ${i + 1} of 7 counted`);
+    }
+    ok(await page.locator('[data-qz="piano"]').getAttribute("data-played") === seven.join(" "), `${tag} ${k}: the notes are spelled the key's own way, ${seven.join(" ")}`);
+    ok(await page.locator('[data-qz="feedback"]').innerText().then((t) => t.includes("All seven right")), `${tag} ${k}: the seventh right note shows as right`);
+    await page.locator('[data-qz="piano"]').waitFor({ state: "detached", timeout: 4000 });
+  }
+}
+
 /* ---------- a keys student ---------- */
 {
   const page = await start("Lara");
@@ -63,6 +133,11 @@ async function playPractice(page) {
     const st = stateAt(step);
     if (step === 3) await page.locator(".cg-tile").filter({ hasNot: page.locator(`[aria-label="${spokenName(st.target)}"]`) }).first().click({ force: true });
     await page.locator(`.cg-tile[aria-label="${spokenName(st.target)}"]`).click();
+    if (step + 1 === SHARP_KEYS.length) {
+      await playSide(page, SHARP_KEYS, "sharp", "sharp side");
+      ok((await fresh(page)).length === 0, "nothing is logged after the sharp side: circle_fill_complete waits for the very end");
+    }
+    if (step + 1 === FILL_ORDER.length) await playSide(page, FLAT_KEYS, "flat", "flat side");
   }
   await page.getByText("Circle complete").first().waitFor();
   await shot(page, "circle-complete-ipad");

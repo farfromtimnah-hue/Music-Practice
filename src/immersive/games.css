@@ -134,3 +134,16 @@
 .lk-sig { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .lk-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; max-width: 250px; font-size: 29px; line-height: 1.2; color: #fff; }
 .lk-item { display: inline-flex; align-items: center; white-space: nowrap; }
+
+/* Fill in the Circle, one key: the piano step */
+.kr-ask { text-align: center; margin: 0; }
+.kr-strip { display: flex; justify-content: center; gap: 10px; margin: 10px 0 4px; }
+.kr-slot {
+  width: 78px; height: 74px; display: flex; align-items: center; justify-content: center;
+  border: 3px solid rgba(255, 255, 255, 0.4); border-radius: 14px; color: #fff; font-size: 40px;
+}
+.kr-slot.is-set { background: rgba(172, 214, 239, 0.22); border-color: #acd6ef; }
+.kr-msg { min-height: 52px; justify-content: center; }
+.kr-kb { width: min(100%, 520px); align-self: center; margin-top: auto; margin-bottom: 6px; }
+.kr-kb #kbsWhiteLit stop { stop-color: #acd6ef; }
+.kr-kb #kbsBlackLit stop { stop-color: #5d9cc0; }
