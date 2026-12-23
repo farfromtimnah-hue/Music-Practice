@@ -3,6 +3,7 @@ import { FILL_ORDER, FLAT_KEYS, GEO, SHARP_KEYS, isCorrect, keyPosition, spokenN
 import CircleKeyRound from "./CircleKeyRound.jsx";
 import { RingGlass } from "./RingCircle.jsx";
 import { Note } from "./Signs.jsx";
+import RewardScene, { useReward } from "./RewardScene.jsx";
 import "./circle.css";
 
 /* Fill in the Circle, order game, drawn over the seated picture.
@@ -36,6 +37,7 @@ export default function CircleGame({ rect, seatedSrc, onBack, onLog }) {
   const [round, setRound] = useState(null); // null, or { side, idx }: the key being played
   const clean = useRef(0); // keys placed with no wrong tap, this circle
   const tiles = useRef({});
+  const [scene, playScene, endScene] = useReward();
   const st = stateAt(step);
   const scale = rect.w / GEO.w;
   const portrait = rect.vw < rect.vh;
@@ -54,9 +56,13 @@ export default function CircleGame({ rect, seatedSrc, onBack, onLog }) {
     );
   }
 
+  // A film after every third key, five in all.
+  if (scene) return <RewardScene kind={scene} rect={rect} onDone={endScene} />;
+
   if (round) {
     const keys = round.side === "sharp" ? SHARP_KEYS : FLAT_KEYS;
     const next = () => {
+      if (((round.side === "flat" ? SHARP_KEYS.length : 0) + round.idx + 1) % 3 === 0) playScene();
       if (round.idx + 1 < keys.length) { setRound({ side: round.side, idx: round.idx + 1 }); return; }
       setRound(null);
       if (round.side === "flat" && onLog) onLog({ type: "circle_fill_complete", correct: clean.current, total: FILL_ORDER.length });

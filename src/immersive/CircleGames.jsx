@@ -14,6 +14,7 @@ import { NEW, multiPillState } from "./quizRules.js";
 import { Accidental } from "./Signs.jsx";
 import { Icon, MiniCircle, Panel, PanelButton, Pill, QuizStage, Rich, pillPlaces } from "./QuizKit.jsx";
 import RingCircle from "./RingCircle.jsx";
+import RewardScene, { useReward } from "./RewardScene.jsx";
 import { handButtons, handFingers } from "./handNotes.js";
 import "./games.css";
 
@@ -317,6 +318,8 @@ function FamilyReveal({ frame, head, keyName, nextLabel, onNext }) {
   const [showKb, setShowKb] = useState(false);
   const [playIdx, setPlayIdx] = useState(-1);
   const scale = frame.rect.w / GEO.w;
+  const [scene, playScene, endScene] = useReward();
+  useEffect(() => { playScene(); }, [keyName, playScene]);
 
   // Earn the sticker the first time this screen appears for this key.
   useEffect(() => {
@@ -337,6 +340,8 @@ function FamilyReveal({ frame, head, keyName, nextLabel, onNext }) {
     setPlayIdx(-1);
     playScale(scaleFreqs(keyName), (i) => setPlayIdx(i), () => setPlayIdx(-1));
   };
+
+  if (scene) return <RewardScene kind={scene} rect={frame.rect} onDone={endScene} />;
 
   return (
     <QuizStage rect={frame.rect} onBack={frame.onBack} exit={frame.exit}>
@@ -409,6 +414,7 @@ function HandFill({ frame }) {
   const [sel, setSel] = useState([]);
   const [checked, setChecked] = useState(false);
   const scale = frame.rect.w / GEO.w;
+  const [scene, playScene, endScene] = useReward();
 
   const st = stages[stage];
   const resetInfo = () => { setInfoIdx(0); setPhase("count"); setCountPick(null); setSel([]); setChecked(false); };
@@ -423,6 +429,7 @@ function HandFill({ frame }) {
   const nextStage = () => {
     resetInfo(); setHandIdx(0); setStage(stage + 1);
     if (stage + 1 >= stages.length && log) log({ type: "hand_fill_complete", correct: score.total, total: score.max });
+    if (st.kind === "hand") playScene(); // the other parts just played sticker films
   };
 
   const score = useMemo(() => {
@@ -431,6 +438,8 @@ function HandFill({ frame }) {
     const names = c(nameOk), cnt = c(countOk), notes = c(notesOk);
     return { names, cnt, notes, total: names + cnt + notes, max: all.length * 3 };
   }, [nameOk, countOk, notesOk]);
+
+  if (scene) return <RewardScene kind={scene} rect={frame.rect} onDone={endScene} />;
 
   /* results */
   if (stage >= stages.length) {
@@ -609,6 +618,7 @@ function PassKey({ frame }) {
   const [filled, setFilled] = useState({ C: true });
   const [token, setToken] = useState("C");
   const [fin, setFin] = useState(null); // null | "side" | "all"
+  const [scene, playScene, endScene] = useReward();
   const path = side === "sharp" ? PATH_SHARP : PATH_FLAT;
   const from = path[idx], target = path[idx + 1];
   const scale = frame.rect.w / GEO.w;
@@ -620,7 +630,7 @@ function PassKey({ frame }) {
   };
   const log = frame.onLog;
   const next = () => {
-    if (idx + 2 >= path.length) { setFin(side === "sharp" ? "side" : "all"); if (side === "flat" && log) log({ type: "pass_key_complete" }); }
+    if (idx + 2 >= path.length) { setFin(side === "sharp" ? "side" : "all"); if (side === "flat" && log) log({ type: "pass_key_complete" }); playScene(); }
     else setIdx(idx + 1);
   };
   const startFlat = () => { setSide("flat"); setIdx(0); setToken("C"); setFin(null); };
@@ -629,6 +639,7 @@ function PassKey({ frame }) {
     if (log) log({ type: "pass_key_start" });
   };
 
+  if (scene) return <RewardScene kind={scene} rect={frame.rect} onDone={endScene} />;
   if (fin) {
     return (
       <QuizStage rect={frame.rect} onBack={frame.onBack}>

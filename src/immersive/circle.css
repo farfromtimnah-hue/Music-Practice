@@ -131,3 +131,11 @@
   .cg-tile, .cg-plain { transition: none; }
   .cg-tile:active, .cg-plain:active { transform: none; }
 }
+
+/* ---------- window reward scenes (RewardScene.jsx) ---------- */
+.rw-root { pointer-events: none; }
+.rw-root .cg-plain { pointer-events: auto; }
+.rw-clip { position: absolute; opacity: 0; transition: opacity 520ms ease; pointer-events: none; }
+.rw-clip.is-on { opacity: 1; }
+.rw-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .rw-clip { transition: none; } }
